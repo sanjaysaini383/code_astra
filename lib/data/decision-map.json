@@ -1,0 +1,247 @@
+{
+  "version": "1.0.0",
+  "groups": [
+    { "id": "scope", "label": "Scope" },
+    { "id": "content", "label": "Content" },
+    { "id": "design", "label": "Design" },
+    { "id": "timeline_budget", "label": "Timeline and budget" },
+    { "id": "delivery_done", "label": "Delivery and done" },
+    { "id": "ownership_after", "label": "Ownership and after launch" }
+  ],
+  "entries": [
+    {
+      "key": "business",
+      "group": "scope",
+      "label": "Business and purpose",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content", "other"],
+      "blocks": "quote",
+      "reason": "A builder cannot scope or price work without knowing what the business is and what the site is for.",
+      "question": "What is the business, and what should the site mainly do for you (inform, get enquiries, take orders)?",
+      "patterns": ["cafe", "restaurant", "salon", "clinic", "gym", "school", "shop", "store", "business", "company", "startup", "agency", "studio", "brand"]
+    },
+    {
+      "key": "pages",
+      "group": "scope",
+      "label": "Page list",
+      "projectTypes": ["website"],
+      "blocks": "quote",
+      "reason": "The page count is the single biggest driver of effort and price for a website.",
+      "question": "Which pages do you need? For example: Home, About, Services, Contact.",
+      "deliverable": true,
+      "patterns": ["page", "pages", "landing", "home", "about", "contact", "services", "menu", "gallery", "sections"]
+    },
+    {
+      "key": "features",
+      "group": "scope",
+      "label": "Features and functionality",
+      "projectTypes": ["website", "webapp", "mobile", "other"],
+      "blocks": "quote",
+      "reason": "Forms, ordering, booking, payments and logins each add days of work and ongoing cost.",
+      "question": "Besides the pages, which features do you need: contact form, booking, online ordering or payments, login, blog?",
+      "deliverable": true,
+      "patterns": ["feature", "form", "booking", "ordering", "payment", "login", "blog", "search", "chat", "whatsapp", "cart", "checkout", "dashboard", "admin"]
+    },
+    {
+      "key": "users",
+      "group": "scope",
+      "label": "Users and roles",
+      "projectTypes": ["webapp", "mobile"],
+      "blocks": "quote",
+      "reason": "Who uses the app, and whether there are roles such as admin and customer, decides the data model and the screens.",
+      "question": "Who will use it, and are there different roles (for example admin, staff, customer)?",
+      "patterns": ["user", "users", "role", "roles", "admin", "customer", "staff", "member"]
+    },
+    {
+      "key": "platform",
+      "group": "scope",
+      "label": "Platform and stack",
+      "projectTypes": ["website", "webapp", "mobile"],
+      "blocks": "start",
+      "reason": "WordPress, a page builder or custom code change who can edit the site later and what it costs to host.",
+      "question": "Do you have a preference for how it is built (WordPress, Shopify, custom code), or should I recommend one?",
+      "patterns": ["wordpress", "shopify", "wix", "webflow", "react", "next", "html", "flutter", "android", "ios", "custom", "framework", "cms"]
+    },
+    {
+      "key": "copy_owner",
+      "group": "content",
+      "label": "Who writes the text",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content"],
+      "blocks": "start",
+      "reason": "Waiting for text is the most common reason a website is late; someone has to own it.",
+      "question": "Who will write the text for each page: you, or should I include copywriting?",
+      "patterns": ["text", "copy", "content", "wording", "write", "writing", "copywriting", "description"]
+    },
+    {
+      "key": "images_owner",
+      "group": "content",
+      "label": "Who supplies images, logo and brand assets",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content"],
+      "blocks": "start",
+      "reason": "Photos and logo files decide whether the design can start, and stock imagery has a cost.",
+      "question": "Will you send photos and your logo, or should I source stock images and design a logo?",
+      "patterns": ["photo", "photos", "image", "images", "logo", "pictures", "branding", "assets"]
+    },
+    {
+      "key": "content_deadline",
+      "group": "content",
+      "label": "When the content arrives",
+      "projectTypes": ["website", "webapp", "content"],
+      "blocks": "launch",
+      "reason": "A launch date is only real if the content date is earlier.",
+      "question": "By when can you send the text, photos and other material?",
+      "patterns": ["send by", "content by", "material by"]
+    },
+    {
+      "key": "design_refs",
+      "group": "design",
+      "label": "Design direction and references",
+      "projectTypes": ["website", "webapp", "mobile", "brand"],
+      "blocks": "start",
+      "reason": "\"Modern\" or \"clean\" means something different to everyone; two example sites settle it in one reply.",
+      "question": "Can you share two websites you like and one you do not, so I understand the look you want?",
+      "patterns": ["like", "similar to", "reference", "style", "look", "design", "theme", "colour", "color", "font"]
+    },
+    {
+      "key": "mobile",
+      "group": "design",
+      "label": "Mobile and device expectations",
+      "projectTypes": ["website", "webapp"],
+      "blocks": "nice",
+      "reason": "Most Indian visitors arrive on a phone; a mobile-first expectation changes layout decisions.",
+      "question": "Should the site be designed primarily for phones, or for desktop and phone equally?",
+      "patterns": ["mobile", "responsive", "phone", "desktop", "tablet"]
+    },
+    {
+      "key": "forms_delivery",
+      "group": "design",
+      "label": "Forms and where enquiries go",
+      "projectTypes": ["website", "webapp"],
+      "blocks": "nice",
+      "reason": "A contact form needs a destination: an email address, WhatsApp number or sheet.",
+      "question": "Where should enquiries from the site go: an email address, WhatsApp, or somewhere else?",
+      "patterns": ["enquiry", "enquiries", "inquiry", "form", "contact form", "leads", "notification"]
+    },
+    {
+      "key": "launch_date",
+      "group": "timeline_budget",
+      "label": "Launch date",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content", "other"],
+      "blocks": "launch",
+      "reason": "\"Quickly\" and \"ASAP\" are not dates; the builder needs a day to plan backwards from.",
+      "question": "Is there a date the site must be live by, for example an opening or a campaign?",
+      "patterns": ["launch", "live", "deadline", "by", "before", "date", "opening", "asap", "urgent", "quickly", "soon", "jaldi"]
+    },
+    {
+      "key": "budget",
+      "group": "timeline_budget",
+      "label": "Budget",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content", "other"],
+      "blocks": "quote",
+      "reason": "A budget range, with currency and whether it is fixed or a ceiling, decides what can be proposed.",
+      "question": "What budget do you have in mind, and is it a fixed amount or a ceiling?",
+      "patterns": ["budget", "price", "cost", "charges", "quote", "rate", "₹", "rs", "inr", "k", "lakh"]
+    },
+    {
+      "key": "payment_schedule",
+      "group": "timeline_budget",
+      "label": "Payment schedule",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content", "other"],
+      "blocks": "quote",
+      "reason": "Advance, milestone and final payments protect both sides and belong in the quote.",
+      "question": "Are you fine with an advance and the balance on delivery, or do you prefer milestones?",
+      "patterns": ["advance", "milestone", "payment terms", "installment", "instalment", "upfront"]
+    },
+    {
+      "key": "revisions",
+      "group": "delivery_done",
+      "label": "Revision rounds included",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content"],
+      "blocks": "quote",
+      "reason": "Unlimited revisions are where small projects lose money; the number should be agreed up front.",
+      "question": "How many rounds of changes should the quote include? I usually include two.",
+      "patterns": ["revision", "revisions", "changes", "iterations", "rounds"]
+    },
+    {
+      "key": "acceptance",
+      "group": "delivery_done",
+      "label": "Definition of done",
+      "projectTypes": ["website", "webapp", "mobile", "brand", "content", "other"],
+      "blocks": "quote",
+      "reason": "Without an agreed finish line, \"done\" is whenever the client stops asking for changes.",
+      "question": "What would make you say the project is complete: all pages live on your domain and working on phone and desktop?",
+      "patterns": ["complete", "done", "acceptance", "approved", "sign off", "sign-off", "finished"]
+    },
+    {
+      "key": "domain_hosting",
+      "group": "ownership_after",
+      "label": "Domain and hosting ownership",
+      "projectTypes": ["website", "webapp"],
+      "blocks": "launch",
+      "reason": "The site cannot go live without a domain and hosting, and the client should own both.",
+      "question": "Do you already own a domain and hosting, or should I set them up in your name?",
+      "patterns": ["domain", "hosting", "host", "server", "godaddy", "hostinger", "vercel", "aws"]
+    },
+    {
+      "key": "maintenance",
+      "group": "ownership_after",
+      "label": "Maintenance after launch",
+      "projectTypes": ["website", "webapp", "mobile"],
+      "blocks": "nice",
+      "reason": "Updates, backups and small changes after launch are either a retainer or an unpaid expectation.",
+      "question": "After launch, will you update the site yourself, or do you want me to maintain it monthly?",
+      "patterns": ["maintenance", "maintain", "support", "retainer", "updates", "amc"]
+    },
+    {
+      "key": "legal_pages",
+      "group": "ownership_after",
+      "label": "Legal pages",
+      "projectTypes": ["website", "webapp"],
+      "blocks": "nice",
+      "reason": "Privacy policy and terms are needed for forms, payments and ads; they are often forgotten until launch day.",
+      "question": "Do you need a privacy policy, terms, or refund policy page (required if you take payments or run ads)?",
+      "patterns": ["privacy", "terms", "policy", "refund", "legal", "gst"]
+    },
+    {
+      "key": "brand_deliverables",
+      "group": "scope",
+      "label": "Brand deliverables",
+      "projectTypes": ["brand"],
+      "blocks": "quote",
+      "reason": "A logo alone, a logo with a colour system, or full stationery are very different jobs.",
+      "question": "Which brand items do you need: logo only, colours and fonts, social templates, stationery?",
+      "deliverable": true,
+      "patterns": ["logo", "brand", "identity", "stationery", "business card", "palette"]
+    },
+    {
+      "key": "content_deliverables",
+      "group": "scope",
+      "label": "Content deliverables",
+      "projectTypes": ["content"],
+      "blocks": "quote",
+      "reason": "Word counts, number of pieces and formats decide the effort.",
+      "question": "How many pieces do you need, roughly how long, and in which format (blog, social, script, email)?",
+      "deliverable": true,
+      "patterns": ["article", "articles", "blog", "posts", "captions", "script", "words", "pieces"]
+    },
+    {
+      "key": "app_platforms",
+      "group": "scope",
+      "label": "App platforms",
+      "projectTypes": ["mobile"],
+      "blocks": "quote",
+      "reason": "Android only, iOS only, or both roughly doubles the testing and release work.",
+      "question": "Should the app be on Android, iOS, or both?",
+      "patterns": ["android", "ios", "iphone", "play store", "app store", "both platforms"]
+    },
+    {
+      "key": "data_integrations",
+      "group": "scope",
+      "label": "Data and integrations",
+      "projectTypes": ["webapp", "mobile"],
+      "blocks": "start",
+      "reason": "Payment gateways, SMS, maps and existing systems each add setup, keys and cost.",
+      "question": "Does it need to connect to anything: payments, SMS or WhatsApp, maps, an existing system or spreadsheet?",
+      "patterns": ["integration", "api", "gateway", "razorpay", "sms", "maps", "excel", "sheet", "erp", "tally"]
+    }
+  ]
+}
