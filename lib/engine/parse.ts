@@ -123,10 +123,13 @@ const MONTHS = "jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|j
 const MONTH_INDEX: Record<string, number> = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
 const DATE_DM = new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?\\s*(?:of\\s+)?(${MONTHS})\\b\\.?(?:,?\\s*(\\d{4}))?`, "gi");
 const DATE_MD = new RegExp(`\\b(${MONTHS})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s*(\\d{4}))?`, "gi");
-const DATE_NUM = /\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\b/g;
+const DATE_NUM = /\b(\d{1,2})([/.\-])(\d{1,2})(?:\2(\d{2,4}))?\b/g;
 const DATE_ISO = /\b(\d{4})-(\d{2})-(\d{2})\b/g;
 const RELATIVE_RE =
   /\b(day after tomorrow|tomorrow|today|tonight|this week|next week|this weekend|this month|next month|end of (?:the |this )?(?:week|month|year)|month end|within (?:a|an|one|two|three|four|\d+) (?:days?|weeks?|months?)|in (?:a|an|one|two|three|four|\d+) (?:days?|weeks?|months?)|(?:a|one|two|three|four|five|six|\d+)[\s-]*(?:days?|weeks?|months?)(?: time| max| se pehle| ke andar| mein| me)?|(?:by|before|till|until|around|near|on|se pehle)?\s*(?:diwali|deepavali|holi|christmas|new year|eid|navratri|durga puja|dussehra|pongal|onam|ganesh chaturthi|raksha bandhan|independence day|republic day)|kal|parso|agle hafte|agle mahine|agle week|is mahine|is hafte|is week|ek hafte|do hafte|ek mahine|do mahine|aaj|abhi|अगले हफ़्ते|अगले हफ्ते|अगले महीने|इस महीने|कल|परसों|दिवाली तक|दिवाली से पहले|होली तक)\b/gi;
+const SEASON_RE = /\b(?:before|by|till|until|se pehle|tak)\s+(?:the\s+|our\s+|my\s+|this\s+|next\s+)?(?:new\s+|next\s+|coming\s+|upcoming\s+)?(?:session|admission season|admissions|wedding season|festive season|season|batch|academic year|opening|launch|event|exhibition|expo|sale|summer|winter|monsoon)(?:\s+(?:starts|begins|start|in\s+\w+))?\b/gi;
+const MONTH_REL_RE = new RegExp(`\\b(?:by|before|till|until|around|within|in|tak|se pehle|end of|mid|early|late|start of|beginning of)\\s+(?:the\\s+)?(?:end of\\s+|mid[- ]?|early\\s+|late\\s+|start of\\s+)?(?:${MONTHS})(?:\\s+(?:end|start|beginning|middle|mid|ke end|tak|se pehle|ke pehle))?\\b`, "gi");
+const HINGLISH_DUR_RE = /\b(?:\d+|ek|do|teen|char|paanch|panch)\s*(?:mahine|mahino|mahina|hafte|hafton|hafta|din|dino)\s*(?:me|mein|ke andar|tak|ke bheetar)?\b/gi;
 const START_CONTEXT = /(?:start|starting|begin|from|kick ?off|call|meet|meeting|discuss|posted|today is)\s*(?:date|on|:)?\s*$/i;
 
 function toISO(d: Date): string {
@@ -173,11 +176,12 @@ export function parseDates(text: string, now = new Date()): DateMatch[] {
   }
   DATE_NUM.lastIndex = 0;
   while ((m = DATE_NUM.exec(text))) {
+    if (m[2] !== "/" && !m[4]) continue; // "3-4 pages" and "2.5" are not dates
     const a = parseInt(m[1], 10);
-    const b = parseInt(m[2], 10);
-    if (!m[3] && (a > 31 || b > 12)) continue;
+    const b = parseInt(m[3], 10);
+    if (!m[4] && (a > 31 || b > 12)) continue;
     if (a < 1 || a > 31 || b < 1 || b > 12) continue;
-    push(m.index, m.index + m[0].length, toISO(inferYear(a, b - 1, m[3] ? parseInt(m[3], 10) : undefined, now)), false);
+    push(m.index, m.index + m[0].length, toISO(inferYear(a, b - 1, m[4] ? parseInt(m[4], 10) : undefined, now)), false);
   }
   RELATIVE_RE.lastIndex = 0;
   while ((m = RELATIVE_RE.exec(text))) {
@@ -204,7 +208,30 @@ export function parseDates(text: string, now = new Date()): DateMatch[] {
     }
     push(start, start + raw.length, iso, true);
   }
+  SEASON_RE.lastIndex = 0;
+  while ((m = SEASON_RE.exec(text))) {
+    // "before our opening on 20 Dec": the absolute date wins, the season phrase is just context
+    const sb = sentenceBounds(text, m.index);
+    if (out.some((o) => !o.relative && o.span.start >= sb.start && o.span.end <= sb.end)) continue;
+    push(m.index, m.index + m[0].length, null, true);
+  }
+  MONTH_REL_RE.lastIndex = 0;
+  while ((m = MONTH_REL_RE.exec(text))) push(m.index, m.index + m[0].length, null, true);
+  HINGLISH_DUR_RE.lastIndex = 0;
+  while ((m = HINGLISH_DUR_RE.exec(text))) push(m.index, m.index + m[0].length, null, true);
   return out.sort((a, b) => a.span.start - b.span.start);
+}
+
+// Which decision does a date belong to? "We'll send photos by 20 Dec" is a content deadline, not a launch date.
+const CONTENT_NOUNS_RE = /\b(?:photos?|photographs?|pics|images?|logo|menu|text|content|copy|material|details|descriptions?|everything|sab kuch|sab|matter|write-?ups?|assets)\b/i;
+const GIVE_RE = /\b(?:send|sending|give|giving|share|sharing|provide|providing|reach(?:es)? you|hand over|deliver|bhej|bhejenge|bhej denge|de denge|denge|milega|mil jayega|mil jaayega|ready by|will have|get you|supply)\b/i;
+const LAUNCH_WORDS_RE = /\b(?:live|launch|launching|go live|online|opening|open|ready to use|finish|finished|complete|completed|deliver the site|delivery|launch ho|live ho|chalu|deadline|site ready|website ready)\b/i;
+export function dateContext(text: string, span: Span): "content" | "launch" {
+  const s = sentenceBounds(text, span.start);
+  const sentence = text.slice(s.start, s.end);
+  const before = text.slice(s.start, span.start);
+  if (CONTENT_NOUNS_RE.test(before) && GIVE_RE.test(before) && !LAUNCH_WORDS_RE.test(sentence)) return "content";
+  return "launch";
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -300,8 +327,10 @@ export function findPageLists(text: string): PageListMatch[] {
       bySentence.set(b.start, list);
     }
     for (const list of bySentence.values()) {
+      // names must be joined by list punctuation ("home, about and contact"), not by free text
+      const joined = list.every((h, i) => i === 0 || /^[\s,&/+]*(?:and|aur|or|\/|&|\+|,)?[\s,]*$/i.test(text.slice(list[i - 1].end, h.start)));
       const names = unique(list.map((h) => h.name));
-      if (names.length >= 2) out.push({ span: { start: list[0].start, end: list[list.length - 1].end }, pages: names });
+      if (names.length >= 2 && joined) out.push({ span: { start: list[0].start, end: list[list.length - 1].end }, pages: names });
     }
   }
   // C: "5 page website", "3-4 pages"
@@ -338,7 +367,7 @@ const EXCLUSION_TERMS: { re: string; key: string; label: string }[] = [
   { re: "admin panel|admin dashboard|dashboard|cms|admin", key: "features", label: "admin panel" },
   { re: "cart|shopping cart|e-?commerce|online store|online shop", key: "features", label: "e-commerce" },
   { re: "booking|appointments?|online booking", key: "features", label: "booking" },
-  { re: "online ordering|ordering", key: "features", label: "online ordering" },
+  { re: "online ordering|online orders?|ordering", key: "features", label: "online ordering" },
   { re: "gallery", key: "features", label: "gallery" },
   { re: "animations?|heavy animations?", key: "features", label: "animations" },
   { re: "chat ?bot|live chat|chat", key: "features", label: "chat" },
@@ -387,8 +416,34 @@ export function findNegations(text: string): NegationMatch[] {
   };
   collect(NEG_BEFORE);
   collect(NEG_AFTER);
+  // Devanagari: \b does not work on these letters, so a separate pattern without word boundaries
+  NEG_HI_RE.lastIndex = 0;
+  let hm: RegExpExecArray | null;
+  while ((hm = NEG_HI_RE.exec(text))) {
+    const span = { start: hm.index, end: hm.index + hm[0].length };
+    if (out.some((o) => span.start < o.span.end && span.end > o.span.start)) continue;
+    const t = HI_TERMS[hm[1]] ?? { key: "features", label: hm[1] };
+    out.push({ span, key: t.key, term: t.label });
+  }
   return out.sort((a, b) => a.span.start - b.span.start);
 }
+
+const HI_TERMS: Record<string, { key: string; label: string }> = {
+  "ऑनलाइन ऑर्डर": { key: "features", label: "online ordering" },
+  "ऑनलाइन ऑर्डरिंग": { key: "features", label: "online ordering" },
+  "भुगतान": { key: "features", label: "payments" },
+  "पेमेंट": { key: "features", label: "payments" },
+  "ऑनलाइन पेमेंट": { key: "features", label: "payments" },
+  "ब्लॉग": { key: "features", label: "blog" },
+  "लॉगिन": { key: "features", label: "login" },
+  "गैलरी": { key: "features", label: "gallery" },
+  "बुकिंग": { key: "features", label: "booking" },
+  "चैट": { key: "features", label: "chat" },
+  "ऐप": { key: "features", label: "mobile app" },
+  "मेंटेनेंस": { key: "maintenance", label: "maintenance" },
+  "एनिमेशन": { key: "features", label: "animations" },
+};
+const NEG_HI_RE = /(ऑनलाइन ऑर्डरिंग|ऑनलाइन ऑर्डर|ऑनलाइन पेमेंट|भुगतान|पेमेंट|ब्लॉग|लॉगिन|गैलरी|बुकिंग|चैट|ऐप|मेंटेनेंस|एनिमेशन)\s*(?:अभी|फिलहाल|इस समय)?\s*(?:ऑनलाइन\s+)?(?:की|का|के)?\s*(?:ज़रूरत|जरूरत)?\s*(?:नहीं|नही|मत)\s*(?:है|चाहिए|चाहिये|रखना|रखें|रखो|डालना|बनाना)?/g;
 
 // ---------------------------------------------------------------------------------------------
 // Responsibilities, business, platform, domain, revisions, payment, maintenance, mobile, features, optional
@@ -403,8 +458,8 @@ export interface SimpleMatch {
   meta?: PointMeta;
 }
 
-const IMG_NOUNS = "photos?|pictures?|pics|images?|logo|menu card|menu|banners?|product photos|videos?|branding|brand assets|logo and photos|photos and menu|photos and logo";
-const TXT_NOUNS = "text|content|copy|wording|write-?ups?|descriptions?|matter|material|details|about us text";
+const IMG_NOUNS = "product photos?|product images?|photos and menu|photos and logo|logo and photos|brand assets|menu card|photographs?|pictures?|photos?|images?|pics|logo|menu|banners?|videos?|branding";
+const TXT_NOUNS = "about us text|text|content|copy|wording|write-?ups?|descriptions?|matter|material";
 
 const RESP_PATTERNS: { re: RegExp; key: string; value: (m: RegExpExecArray) => string; title: string }[] = [
   {
@@ -414,16 +469,34 @@ const RESP_PATTERNS: { re: RegExp; key: string; value: (m: RegExpExecArray) => s
     title: "Images supplied by client",
   },
   {
-    re: new RegExp(`\\b(${IMG_NOUNS})\\s+(?:hum|ham|main|mai|me|we|i)\\s+(?:de denge|denge|de dunga|de doonga|dunga|doonga|bhej denge|bhejenge|bhej dunga|share kar denge|share karenge|provide kar denge|de sakte hain|dedenge)`, "gi"),
+    re: new RegExp(`\\b(${IMG_NOUNS})\\s+(?:hum|ham|main|mai|me|we|i)\\s+(?:khinch ke\\s+|click karke\\s+|abhi\\s+|jaldi\\s+|baad me\\s+|khud\\s+)?(?:de denge|denge|de dunga|de dungi|de doonga|dunga|dungi|doonga|bhej denge|bhejenge|bhej dunga|bhej dungi|bhejunga|bhejungi|share kar denge|share karenge|provide kar denge|de sakte hain|dedenge|bhej dete hain|de dete hain)`, "gi"),
     key: "images_owner",
     value: (m) => `Client supplies ${m[1].toLowerCase()}`,
     title: "Images supplied by client",
   },
   {
-    re: new RegExp(`\\b(?:(?:my|our|the)\\s+)?(logo|branding|brand assets|brand kit|colou?r palette|colou?rs and fonts|photos?|images?|content|text)\\s+(?:is|are)\\s+(?:already\\s+)?(?:ready|done|available|finali[sz]ed|with (?:me|us))(?:\\s+(?:to hand over|to share))?\\b|\\b(?:we|i)\\s+(?:already\\s+)?(?:have|got)\\s+(?:a |an |the |our |my )?(?:existing\\s+|ready\\s+)?(logo|branding|brand guidelines|brand manual|photos|images|content|text|all the content|all content)\\b`, "gi"),
+    re: new RegExp(`\\b(?:(?:my|our|the|all the|all)\\s+)?(logo|branding|brand assets|brand kit|colou?r palette|colou?rs and fonts|photographs?|product photos?|photos?|images?|pics|content|text)\\s+(?:is|are|hai|hain)\\s+(?:already\\s+|all\\s+)?(?:ready|done|available|finali[sz]ed|with (?:me|us|the \\w+)|being (?:shot|clicked|taken|edited|prepared))(?:\\s+(?:to hand over|to share|next week|this week))?\\b|\\b(?:we|i)\\s+(?:already\\s+)?(?:have|got)\\s+(?:all\\s+)?(?:a |an |the |our |my )?(?:existing\\s+|ready\\s+|product\\s+|good\\s+|professional\\s+|hd\\s+)?(logo|branding|brand guidelines|brand manual|photographs|photos|images|pics|content|text|all the content|all content)\\b`, "gi"),
     key: "images_owner",
     value: (m) => `Client has ${(m[1] ?? m[2]).toLowerCase()} ready`,
     title: "Brand assets ready",
+  },
+  {
+    re: new RegExp(`\\b(${IMG_NOUNS})\\b(?:\\s+(?:aur|and|&)\\s+(${IMG_NOUNS}))?(?:\\s+(?!nahi|nhi|nai)\\w+){0,2}?\\s+(?:already\\s+|bhi\\s+|sab\\s+|bahut\\s+)?(?:(?:hamare|humare|mere|apne)\\s+paas\\s+)?(?:already\\s+|bhi\\s+|bahut\\s+)?(?:hai|hain|ready hai|ready hain|available hai|available hain|taiyar hai|taiyar hain)\\b`, "gi"),
+    key: "images_owner",
+    value: (m) => `Client has ${m[1].toLowerCase()}${m[2] ? ` and ${m[2].toLowerCase()}` : ""} ready`,
+    title: "Brand assets ready",
+  },
+  {
+    re: new RegExp(`\\b(${IMG_NOUNS})\\b(?:\\s+(?:and|aur|&)\\s+(${IMG_NOUNS}))?\\s+(?:we|i|hum|main)\\s+(?:will|'ll|can|shall)\\s+(?:give|send|share|provide|supply)\\b`, "gi"),
+    key: "images_owner",
+    value: (m) => `Client supplies ${m[1].toLowerCase()}${m[2] ? ` and ${m[2].toLowerCase()}` : ""}`,
+    title: "Images supplied by client",
+  },
+  {
+    re: new RegExp(`\\b(${TXT_NOUNS})\\b(?:\\s+(?:for (?:each|all|every) pages?|for pages?))?\\s+(?:i|we|hum|ham|main|mai)\\s+(?:will\\s+|'ll\\s+|khud\\s+|myself\\s+|ourselves\\s+)?(?:(?!aap|you)\\w+\\s+){0,2}?(?:write|likh|likhenge|likh denge|likh dunga|likh dungi|likhunga|likhungi|denge|de denge|provide|send|bhejenge|bhej denge)\\b`, "gi"),
+    key: "copy_owner",
+    value: (m) => `Client supplies the ${m[1].toLowerCase()}`,
+    title: "Text supplied by client",
   },
   {
     re: new RegExp(`\\b(?:we|i|hum|main|mai)\\s*(?:'ll| will| shall| can| would)?\\s*(?:write|provide|send|give|supply|share|prepare|do)\\s+(?:you\\s+)?(?:the\\s+|all\\s+|our\\s+|my\\s+)?(?:\\w+\\s+){0,2}?(${TXT_NOUNS})\\b`, "gi"),
@@ -452,25 +525,50 @@ const RESP_PATTERNS: { re: RegExp; key: string; value: (m: RegExpExecArray) => s
 ];
 
 const BUSINESS_NOUNS =
-  "cafe|café|coffee shop|restaurant|dhaba|cloud kitchen|bakery|sweet shop|salon|saloon|parlour|parlor|spa|clinic|dental clinic|hospital|pharmacy|medical store|gym|fitness studio|yoga studio|school|college|coaching institute|coaching centre|coaching center|coaching|institute|academy|tuition|library|shop|store|boutique|kirana|grocery|supermarket|showroom|hotel|resort|homestay|hostel|pg|studio|agency|firm|law firm|ca firm|startup|company|ngo|trust|foundation|brand|clothing brand|d2c brand|real estate|builder|construction company|travel agency|tour company|photography|photographer|wedding planner|event company|interior designer|architect|consultancy|consulting firm|logistics company|manufacturing unit|factory|crane services|rental service|car rental|pet shop|pet grooming|dairy|farm|nursery|preschool|playschool|daycare|clinic chain|diagnostic centre|lab|jewellery shop|jeweller|furniture store|electronics shop|mobile shop|computer shop|cyber cafe|printing press|tailor|dukaan|dukan|restaurant chain|food truck|tiffin service|mess|canteen|saree shop|garments shop|gift shop|flower shop|florist|bookstore|stationery shop|hardware shop|paint shop|tiles showroom|solar company|ev dealership|bike showroom|car dealership|driving school|dance academy|music academy|art studio|tattoo studio|barber shop|men's salon|unisex salon|beauty parlour|makeup artist|fitness trainer|dietician|nutritionist|physiotherapy clinic|ayurveda clinic|homeopathy clinic|veterinary clinic|animal shelter|temple|church|mosque|gurudwara|society|association|club|sports academy|cricket academy|swimming pool|turf|gaming cafe|co-?working space|office";
+  "wedding photographer|wholesale business|wholesaler|distributor|skincare brand|tea brand|protein bar brand|clothing brand|d2c brand|youtube channel|handloom store|saree store|e-?commerce store|online store|exporter|manufacturer|trader|trading company|chartered accountant|advocate|dentist|physiotherapist|yoga teacher|tutor|consultant|freelancer|influencer|creator|blogger|author|artist|musician|caterer|catering|guest house|co-?living|real estate agent|property dealer|interiors|architecture firm|design studio|marketing agency|digital agency|it company|software company|saas|fintech|edtech|university|kirana store|kirana shop|cafe|café|coffee shop|restaurant|dhaba|cloud kitchen|bakery|sweet shop|salon|saloon|parlour|parlor|spa|clinic|dental clinic|hospital|pharmacy|medical store|gym|fitness studio|yoga studio|school|college|coaching institute|coaching centre|coaching center|coaching|institute|academy|tuition|library|shop|store|boutique|kirana|grocery|supermarket|showroom|hotel|resort|homestay|hostel|pg|studio|agency|firm|law firm|ca firm|startup|company|ngo|trust|foundation|brand|clothing brand|d2c brand|real estate|builder|construction company|travel agency|tour company|photography|photographer|wedding planner|event company|interior designer|architect|consultancy|consulting firm|logistics company|manufacturing unit|factory|crane services|rental service|car rental|pet shop|pet grooming|dairy|farm|nursery|preschool|playschool|daycare|clinic chain|diagnostic centre|lab|jewellery shop|jeweller|furniture store|electronics shop|mobile shop|computer shop|cyber cafe|printing press|tailor|dukaan|dukan|restaurant chain|food truck|tiffin service|mess|canteen|saree shop|garments shop|gift shop|flower shop|florist|bookstore|stationery shop|hardware shop|paint shop|tiles showroom|solar company|ev dealership|bike showroom|car dealership|driving school|dance academy|music academy|art studio|tattoo studio|barber shop|men's salon|unisex salon|beauty parlour|makeup artist|fitness trainer|dietician|nutritionist|physiotherapy clinic|ayurveda clinic|homeopathy clinic|veterinary clinic|animal shelter|temple|church|mosque|gurudwara|society|association|club|sports academy|cricket academy|swimming pool|turf|gaming cafe|co-?working space|office";
 const BUSINESS_RE = new RegExp(
-  `\\b(?:opening|starting|launching|started|run|running|own|owning|have|has|manage|managing|for|of|hai|chalata|chalati|chalate|chala raha|chala rahi|ek)\\s+(?:a|an|my|our|the|ek|apna|apni|apne|new|a new|small|chhota|chhoti|local)?\\s*(?:new\\s+|small\\s+|local\\s+|family\\s+)?(${BUSINESS_NOUNS})\\b(?:\\s+(?:in|at|near|based in|se|from)\\s+([A-Z][a-zA-Z]+(?:\\s[A-Z][a-zA-Z]+)?))?`,
-  "g",
+  `\\b(?:opening|starting|launching|started|run|running|own|owning|have|has|manage|managing|for|of|hai|chalata|chalati|chalate|chala raha|chala rahi|ek|are|am|is|we're|i'm|it's|its|my|our|mera|meri|hamara|hamari|humara|humari|apna|apni)\\s+(?:a|an|my|our|the|ek|apna|apni|apne|new|a new|small|chhota|chhoti|local)?\\s*(?:[A-Za-z0-9&'-]+\\s+){0,2}?(${BUSINESS_NOUNS})\\b(?:\\s+(?:in|at|near|based in|from)\\s+([A-Za-z][a-zA-Z]+(?:\\s[A-Z][a-zA-Z]+)?)|\\s+([A-Z][a-zA-Z]+)\\s+(?:se|me|mein)\\b)?`,
+  "gi",
 );
-const BUSINESS_POST_RE = new RegExp(`\\b(${BUSINESS_NOUNS})\\s+(?:ke liye|ka|ki|ke|hai|wala|wali|mein|me)\\b`, "gi");
+const BUSINESS_POST_RE = new RegExp(`\\b(${BUSINESS_NOUNS})\\s+(?:ke liye|ka|ki|ke|hai|hain|hoon|hun|hu|wala|wali|mein|me|website|site|web ?site|app|portal|chalata|chalati|chalate|business)\\b(?:\\s+(?:ke liye\\s+)?([A-Z][a-zA-Z]+)\\s+(?:se|me|mein)\\b)?`, "gi");
+const CITY_STOP = new Set(["time", "town", "india", "the", "a", "an", "my", "our", "this", "that", "which", "there", "here", "general", "future", "phase", "house", "order", "advance", "front", "short", "total", "hindi", "english", "mind", "fact", "case", "return", "person", "detail", "touch", "charge", "place", "progress", "stock", "demand", "use", "any", "all", "one", "two", "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec", "january", "february", "march", "april", "june", "july", "august", "september", "october", "november", "december"]);
 const BUSINESS_HI_RE = /(कैफे|रेस्टोरेंट|रेस्टोरेन्ट|सैलून|सलून|क्लिनिक|अस्पताल|स्कूल|कोचिंग|जिम|दुकान|होटल|कंपनी|स्टार्टअप|एजेंसी|ब्रांड|बुटीक|स्टूडियो|अकादमी|इंस्टीट्यूट|फर्म|एनजीओ|ट्रस्ट|किराना|फार्मेसी|बेकरी)\s*(?:के लिए|की|का)?/g;
 
 const PLATFORM_RE = /\b(wordpress|shopify|wix|webflow|squarespace|framer|react(?:\.js)?|next\.?js|vue|angular|laravel|php|django|flutter|react native|html(?:\/css)?|html5|bubble|elementor|woocommerce|magento|android|ios|kotlin|swift)\b/gi;
 const PLATFORM_CONTEXT = /(?:prefer|preferred|preferably|use|using|in|on|with|built|build|made|banao|banana|chahiye|me|mein|par|pe|only|based|stack|please)\s*(?:a|an|the|wala)?\s*$/i;
 
 const DOMAIN_RE = /\b(?:(?:we|i|hum|main)\s+(?:already\s+)?(?:have|own|got|bought|purchased|took|le liya|le rakha|hai|liya hai)\s+(?:a |an |the |our |my |apna )?(?:existing\s+|old\s+)?(domain(?: name)?(?: and hosting)?|hosting(?: and domain)?|website|site|domain and hosting)\b|\b(?:domain|hosting|domain and hosting|hosting and domain)\s+(?:is|hai|already|already hai|we already|is already|hum ne|humne|maine|i have|we have)\s*(?:already\s+)?(?:there|taken|booked|purchased|bought|with us|hai|le liya|le rakha hai|ready|done|available)\b|\b(?:migrate|deploy|put|host|upload)\s+(?:it\s+|the site\s+|everything\s+)?(?:to|on)\s+(?:our|my|the)\s+(?:live\s+|existing\s+)?domain\b)/gi;
-const DOMAIN_NEED_RE = /\b(?:need|buy|purchase|book|set ?up|arrange|suggest|recommend)\s+(?:a |the |new )?(?:domain|hosting|domain and hosting|domain \+ hosting)\b|\b(?:domain|hosting)\s+(?:bhi\s+)?(?:aap|tum|you)\s+(?:le lo|lelo|kar do|arrange|buy|setup|set up)\b|\bdomain (?:and|aur|\+) hosting (?:bhi )?(?:chahiye|needed|required|aap)/gi;
+const DOMAIN_NEED_RE = /\b(?:don'?t|dont|do not|nahi|nhi)\s+have\s+(?:a\s+|any\s+)?(?:domain|hosting)(?:\s+(?:yet|abhi|name))?|\b(?:domain|hosting)\s+(?:we|i)\s+(?:don'?t|dont|do not)\s+have|\b(?:domain|hosting)\s+(?:abhi\s+)?(?:lena hai|lena h|nahi hai|nhi hai|nahi liya|lena padega|lena baaki hai)|\b(?:domain|hosting)\s+(?:bhi\s+)?(?:aap|tum|you)\s+(?:hi\s+)?(?:le lo|lelo|kar do|arrange|buy|setup|set up|le lena|le lijiye)|\b(?:need|buy|purchase|book|set ?up|arrange|suggest|recommend)\s+(?:a |the |new )?(?:domain|hosting|domain and hosting|domain \+ hosting)\b|\b(?:domain|hosting)\s+(?:bhi\s+)?(?:aap|tum|you)\s+(?:le lo|lelo|kar do|arrange|buy|setup|set up)\b|\bdomain (?:and|aur|\+) hosting (?:bhi )?(?:chahiye|needed|required|aap)/gi;
+const FORMS_RE = new RegExp(`\\b(?:(?:enquiries|inquiries|enquiry|queries|form submissions|submissions|leads|messages|data|entries|the form|contact form|forms?|enquiry form|bookings?|orders?)\\s+(?:should\\s+|must\\s+|to\\s+|will\\s+|can\\s+|need to\\s+)?)?(?:go|come|be sent|be forwarded|land|arrive|reach|forwarded|sent|delivered|aana chahiye|aani chahiye|aaye|aana|jaaye|jaye|jaana chahiye)\\s+(?:directly\\s+)?(?:to|on|at|in|into|me|mein|pe|par)\\s+(?:my|our|mere|hamare|humare|the)?\\s*(?:office\\s+|work\\s+|business\\s+|company\\s+)?(gmail|email|e-mail|mail|inbox|whatsapp(?: number)?|phone|number|google sheets?|sheets?|excel|crm|\\[EMAIL_\\d+\\]|\\[PHONE_\\d+\\])\\b|\\b(whatsapp(?: number)?|email|gmail|google sheets?|sheets?|\\[EMAIL_\\d+\\]|\\[PHONE_\\d+\\])\\s+(?:pe|par|me|mein)\\s+(?:aana chahiye|aani chahiye|aaye|aana|jaaye|jaye|jaana chahiye|bhej do|bhejo|aayein|milna chahiye)\\b`, "gi");
+const USERS_ROLES = "super admins?|admins?|administrators?|teachers?|students?|customers?|retailers?|members?|parents?|staff|guests?|owners?|managers?|vendors?|drivers?|doctors?|patients?|trainers?|employees?|agents?|dealers?|suppliers?|office staff|wholesalers?|clients?|sellers?|buyers?|riders?|delivery (?:boys?|partners?)|volunteers?|donors?|users?";
+const USERS_RE = new RegExp(`\\b(${USERS_ROLES})\\b`, "gi");
+const USERS_CONTEXT = /\b(?:login|logins|log in|log-in|sign ?in|role|roles|panel|dashboard|access|portal|accounts?|signup|sign up|honge|hoga|ke liye app|ke liye portal|user types?|can see|can view|can edit|can manage|manage|ka login|ke liye login)\b/i;
+const INTEG_RE = /\b(razorpay|paytm|phonepe|google pay|gpay|upi|stripe|payu|cashfree|instamojo|ccavenue|tally|zoho(?: books| crm)?|google sheets?|whatsapp (?:api|business api|reminders?|notifications?|alerts?)|reminders? on whatsapp|sms (?:gateway|alerts?|otp)|msg91|twilio|firebase|aws|shiprocket|delhivery|quickbooks|hubspot|salesforce|mailchimp|sendgrid|zapier|google calendar|zoom|erp|crm|google maps api|aadhaar|digilocker|gst portal)\b/gi;
+const APP_PLATFORMS_RE = /\b(android(?:\s+(?:and|aur|&|\+|\/|,)\s+(?:ios|iphone|apple)(?:\s+(?:both|dono))?)?|(?:ios|iphone)(?:\s+(?:and|aur|&|\+|\/)\s+android)?|both (?:android and ios|platforms|android & ios)|android first|android only|ios only|play store(?: and app store)?|app store|pwa)\b/gi;
+const BRAND_RE = /\b(logo(?: design)?|colou?r palette|palette|fonts?|typography|brand guidelines?|brand book|brand manual|business cards?|visiting cards?|letterheads?|packaging(?: labels?| design)?|labels?|stationery|social media kit|social media templates?|brochures?|flyers?|signage|app icon|icon|favicon|tagline|brand name|naming|mock-?ups?)\b/gi;
+const CONTENT_RE = /\b(?:(\d+)\s*(?:x\s*)?)?(blog articles?|blog posts?|articles?|blogs?|posts?|captions?|scripts?|reels?|videos?|emails?|newsletters?|product descriptions?|descriptions?|pages? of copy|website copy|web copy|ad copy|taglines?|social media posts?|linkedin posts?|press releases?|case studies|case study|whitepapers?|ebooks?|brochure copy)\b(?:\s+(?:of|per|a)\s+(\d+(?:-\d+)?)\s*words?)?/gi;
+const LEGAL_RE = /\b(privacy policy|terms (?:and|&) conditions|terms of (?:service|use)|t&c|t and c|refund policy|return policy|cancellation policy|shipping policy|disclaimer|cookie policy|legal pages?)\b/gi;
+const REF_BRANDS = "cult\\.fit|playo|swiggy|zomato|instagram|amazon|flipkart|myntra|nykaa|pixieset|behance|dribbble|airbnb|zepto|blinkit|urban ?company|practo|notion|linear|apple|uber|ola|bluetokai|starbucks|third wave|chaayos|lenskart|boat|mamaearth|wakefit|sugar cosmetics|dunzo|meesho|unacademy|byju'?s|physics ?wallah|cred|zerodha|groww|makemytrip|oyo|treebo|bookmyshow|netflix|spotify|medium|substack|canva|figma|stripe|pinterest|squarespace templates?|wix templates?";
+const REF_RE = new RegExp(`\\b(?:something\\s+|site\\s+|website\\s+|design\\s+|look\\s+|feel\\s+|layout\\s+)?(?:like|similar to|same as|inspired by|along the lines of|in the style of|jaisa|jaisi|jaise|jesa)\\s+(?:the\\s+)?(?:sites?\\s+on\\s+|website of\\s+|app of\\s+)?(${REF_BRANDS}|[A-Z][\\w.&'-]+(?:\\s(?:[A-Z][\\w.&'-]+))?)(?:\\s+(?:app|site|website|wali site|wala look|ka look|ki site))?\\b|\\b(${REF_BRANDS}|[A-Z][\\w.&'-]+)\\s+(?:jaisa|jaisi|jaise|jesa|type|wala|wali|style)\\s+(?:look|feel|design|site|website|app|layout|style|ui|look and feel)?`, "gi");
+const REF_BRANDS_RE = new RegExp(`^(?:${REF_BRANDS})$`, "i");
+const REF_STOP = new Set(["this", "that", "these", "those", "the", "a", "an", "my", "our", "your", "it", "i", "we", "you", "what", "something", "some", "any", "whatsapp", "google", "youtube", "facebook", "wordpress", "shopify", "wix", "razorpay", "paytm", "phonepe", "upi", "excel", "hindi", "english", "home", "pages", "menu", "contact", "about", "before", "after", "when", "then", "also", "mobile", "web", "website", "app", "india", "us", "me"]);
+const RECOMMEND_RE = /\b(?:whatever you (?:recommend|suggest|prefer|think|say)|(?:as|what) you (?:recommend|suggest)|you (?:can )?(?:recommend|suggest|decide)|your call|up to you|aap (?:suggest|bolo|batao|decide|bata do)(?: karo| kar do| do)?|jo aap (?:suggest|bolo|batao|kaho|kahe|bole)(?: karo)?|aap hi (?:decide|suggest|batao)|or whatever|jo (?:bhi )?(?:aap|tum) (?:bolo|kaho|suggest)|aapki marzi|jaisa aap (?:bolo|kaho|suggest karo))\b/gi;
+const PLATFORM_WORDS_RE = /\b(?:platform|stack|tech|technology|wordpress|shopify|wix|framework|dashboard|app|website builder|cms|language|code|custom|react|php|flutter|web)\b/i;
 const REVISION_RE = /\b(\d+|one|two|three|four|five|unlimited|ek|do|teen|multiple|few)\s+(?:rounds?\s+of\s+)?(?:revisions?|changes|iterations|edits|modifications|corrections|rounds)\b/gi;
-const PAYMENT_RE = /\b(?:(\d{1,3})\s*%\s*(?:advance|upfront|in advance|on completion|on delivery|after)|advance\s+payment|full payment (?:after|on) (?:completion|delivery)|pay(?:ment)? (?:after|on) (?:completion|delivery|launch)|paid on delivery|milestone[- ]based|milestones?|installments?|instalments?|half (?:now|advance|upfront)|50-50|half and half|token amount)\b/gi;
-const MAINT_RE = /\b(?:(?:ongoing|monthly|yearly|annual)\s+(?:support|maintenance|updates|retainer)|maintenance (?:contract|package|plan|bhi chahiye|chahiye|also)|amc|retainer|(?:maintain|manage|update)\s+(?:it|the site|the website)\s+(?:yourself|ourselves|myself|in-?house|monthly|later|regularly)|we(?:'ll| will) (?:take care of|handle|manage|maintain) (?:hosting|updates|maintenance|the site)|i(?:'ll| will) (?:take care of|handle|manage|maintain) (?:hosting|updates|maintenance|the site)|update (?:it|text|content|photos|prices)\s+(?:myself|ourselves|on my own|on our own|khud))\b/gi;
-const MOBILE_RE = /\b(?:mobile[- ]?friendly|mobile[- ]?responsive|fully responsive|responsive(?: design| website| site)?|mobile[- ]first|works? on (?:phone|mobile)|phone (?:friendly|par|pe) (?:bhi|also)?|mobile (?:par|pe|mein) (?:bhi\s+)?(?:sahi|theek|achha|accha)\s*(?:dikhe|dikhna|chale|chalna)|mobile pe sahi dikhe|responsive hona chahiye|desktop and mobile|mobile and desktop|all devices)\b/gi;
+const PAYMENT_RE = /\b(?:(?:pay(?:ment)?\s+(?:in\s+)?)?(?:\d+|two|three|four|do|teen|char)\s+milestones?|(?:paid|pay|payment|billing|billed)\s+monthly(?:\s+on\s+the\s+\d+(?:st|nd|rd|th))?|monthly (?:payment|billing|retainer)|(\d{1,3})\s*%\s*(?:advance|upfront|in advance|on completion|on delivery|after)|advance\s+payment|full payment (?:after|on) (?:completion|delivery)|pay(?:ment)? (?:after|on) (?:completion|delivery|launch)|paid on delivery|milestone[- ]based|milestones?|installments?|instalments?|half (?:now|advance|upfront)|50-50|half and half|token amount)\b/gi;
+const MAINT_RE = /\b(?:(?:maintain|maintenance|support|amc|manage|look after)\b[^.?!\n]{0,25}?\bfor\s+(?:a|an|one|\d+|ek|six|6|12)\s+(?:year|years|month|months|saal|mahine)|(?:\d+|ek|do|six|6|12)\s*(?:mahine|months?|saal|years?)\s*(?:ka\s+|ki\s+|of\s+|ke liye\s+|ke\s+)?(?:support|maintenance|amc|warranty)|training (?:on how |on )?to (?:add|edit|update|manage|change)[^.?!\n]{0,40}?(?:myself|ourselves|khud|on my own)|(?:add|edit|update|change) (?:products|content|prices|text|photos|items)\s+(?:myself|ourselves|khud|on my own|on our own)|(?:ongoing|monthly|yearly|annual)\s+(?:support|maintenance|updates|retainer)|maintenance (?:contract|package|plan|bhi chahiye|chahiye|also)|amc|retainer|(?:maintain|manage|update)\s+(?:it|the site|the website)\s+(?:yourself|ourselves|myself|in-?house|monthly|later|regularly)|we(?:'ll| will) (?:take care of|handle|manage|maintain) (?:hosting|updates|maintenance|the site)|i(?:'ll| will) (?:take care of|handle|manage|maintain) (?:hosting|updates|maintenance|the site)|update (?:it|text|content|photos|prices)\s+(?:myself|ourselves|on my own|on our own|khud))\b/gi;
+const MOBILE_RE = /\b(?:(?:work|works|open|opens|load|loads|look|looks|dikhe|dikhna chahiye|chale|chalna chahiye)\s+(?:properly\s+|well\s+|fine\s+|good\s+|fast\s+|sahi\s+|sabse pehle\s+|acche se\s+|achhe se\s+)?(?:on|pe|par)\s+(?:cheap\s+|low[- ]end\s+|all\s+|every\s+|basic\s+|old\s+|sasta\s+|sab\s+)?(?:mobiles?|phones?|android phones?|mobile phones?|smartphones?|devices)|mobile (?:pe|par) (?:sabse pehle|sahi|achha|accha|theek)(?:\s+\w+){0,2}|mobile[- ]?friendly|mobile[- ]?responsive|fully responsive|responsive(?: design| website| site)?|mobile[- ]first|works? on (?:phone|mobile)|phone (?:friendly|par|pe) (?:bhi|also)?|mobile (?:par|pe|mein) (?:bhi\s+)?(?:sahi|theek|achha|accha)\s*(?:dikhe|dikhna|chale|chalna)|mobile pe sahi dikhe|responsive hona chahiye|desktop and mobile|mobile and desktop|all devices)\b/gi;
 
 const FEATURE_PHRASES: { re: string; label: string }[] = [
+  { re: "order on whatsapp|whatsapp (?:pe|par|se) order(?:ing)?|whatsapp ordering|orders? (?:on|via|through) whatsapp", label: "WhatsApp ordering" },
+  { re: "whatsapp (?:pe|par) (?:puch|pooch|message|msg|baat|contact|enquir)[a-z]*|enquir(?:y|ies) on whatsapp", label: "WhatsApp enquiry" },
+  { re: "buy now (?:button|link)|amazon (?:link|button)|link(?:ed)? to amazon|flipkart link", label: "Buy-now link" },
+  { re: "fee tracking|attendance tracking|track(?:ing)? (?:fees?|attendance)(?: and (?:fees?|attendance))?|fees? and attendance", label: "Fee and attendance tracking" },
+  { re: "membership renewal reminders?|renewal reminders?|fee reminders?|payment reminders?|sms reminders?|reminders? on whatsapp", label: "Reminders" },
+  { re: "diet plan(?: pdf)?s?", label: "Diet plan PDF" },
+  { re: "trainer se chat|chat with (?:trainer|doctor|support|us)", label: "Chat" },
+  { re: "attendance qr(?: scan)?|qr (?:scan|code)(?: se)?", label: "QR scan" },
+  { re: "youtube embeds?|embedded videos?|youtube videos?", label: "YouTube embeds" },
   { re: "contact form|enquiry form|inquiry form|lead form|form for enquiries|contact us form", label: "Contact form" },
   { re: "whatsapp(?: chat)? button|whatsapp (?:chat|integration|link|button)|click[- ]to[- ]whatsapp|whatsapp pe message|whatsapp se contact|whatsapp (?:par|pe) (?:redirect|le jaye|link)", label: "WhatsApp button" },
   { re: "online ordering|order online|ordering system|food ordering|online orders?|ordering", label: "Online ordering" },
@@ -499,7 +597,7 @@ const FEATURE_PHRASES: { re: string; label: string }[] = [
   { re: "quote calculator|price calculator|calculator", label: "Calculator" },
   { re: "timetable|class schedule|schedule page|schedule", label: "Schedule" },
   { re: "menu (?:page|section|card|pdf)|digital menu", label: "Menu" },
-  { re: "mobile app|android app|ios app|app", label: "Mobile app" },
+  { re: "mobile app|android app|ios app", label: "Mobile app" },
   { re: "dashboard|reports?|reporting", label: "Dashboard / reports" },
   { re: "invoice|invoicing|billing", label: "Invoicing / billing" },
   { re: "otp|sms|phone verification", label: "SMS / OTP" },
@@ -507,7 +605,7 @@ const FEATURE_PHRASES: { re: string; label: string }[] = [
   { re: "upload|file upload|image upload", label: "Uploads" },
 ];
 const FEATURE_RE = new RegExp(`\\b(?:${FEATURE_PHRASES.map((f) => `(${f.re})`).join("|")})\\b`, "gi");
-const HEDGE_RE = /\b(?:maybe|may be|perhaps|possibly|if possible|would be (?:great|nice|good|cool)|nice to have|good to have|optional|optionally|later|in future|future|phase 2|eventually|someday|not sure|not now|if budget allows|if it fits|agar ho sake|ho sake to|shayad|baad mein|baad me|ho jaye to|ho jaaye to|if we can|can we also|also want|would love|ideally|preferably|thinking of|considering|thinking about|open to)\b/gi;
+const HEDGE_RE = /\b(?:maybe|may be|perhaps|possibly|if possible|would be (?:great|nice|good|cool)|nice to have|good to have|optional|optionally|later|in future|future|phase 2|eventually|someday|not sure|not now|if budget allows|if it fits|agar ho sake|ho sake to|sako to|sake to|to badhiya|to accha|to acha|badhiya rahega|accha rahega|possible ho to|if you can|if doable|shayad|baad mein|baad me|ho jaye to|ho jaaye to|if we can|can we also|also want|would love|ideally|preferably|thinking of|considering|thinking about|open to)\b/gi;
 const WANT_CONTEXT = /\b(?:need|needs|needed|want|wants|wanted|require|required|requires|must|should|include|including|with|add|having|has|have|chahiye|hona chahiye|chahiya|chaiye|rakhna|dalna|lagana|banana|features?|functionality|plus|also|and|:|-|•|\*|\d\.)\b/i;
 
 export interface FeatureMatch {
@@ -534,14 +632,15 @@ export function findFeatures(text: string, negations: NegationMatch[]): FeatureM
     // optional when a hedge sits within the same sentence and within ~60 chars
     const hedge = hedges.find((h) => h.start >= sentence.start && h.end <= sentence.end && Math.abs(h.start - span.start) < 70);
     const bracket = /\(\s*$/.test(text.slice(Math.max(0, span.start - 3), span.start)) && /^\s*\)/.test(text.slice(span.end, span.end + 3));
+    const asked = text[sentence.end] === "?" || /^\s*(?:do you|can you|could you|will you|would you|is it possible|kya)\b/i.test(text.slice(sentence.start, sentence.end));
     const before = text.slice(sentence.start, span.start);
     const after = text.slice(span.end, sentence.end);
     const wanted = WANT_CONTEXT.test(before) || WANT_CONTEXT.test(after) || /^[\s•*\-–\d.)]*$/.test(before);
-    if (hedge || bracket) {
+    if (hedge || bracket || asked) {
       const start = Math.min(span.start, hedge?.start ?? span.start);
       const end = Math.max(span.end, hedge?.end ?? span.end);
       const quoteSpan = { start: Math.max(start, sentence.start), end: Math.min(end, sentence.end) };
-      out.push({ span: quoteSpan, label, optional: true, hedge: hedge ? text.slice(hedge.start, hedge.end) : "in brackets" });
+      out.push({ span: quoteSpan, label, optional: true, hedge: hedge ? text.slice(hedge.start, hedge.end) : bracket ? "in brackets" : "asked as a question" });
       continue;
     }
     if (!wanted) continue;
@@ -551,10 +650,11 @@ export function findFeatures(text: string, negations: NegationMatch[]): FeatureM
   return out;
 }
 
-export function findSimple(text: string, language: "en" | "hi" | "hinglish"): SimpleMatch[] {
+export function findSimple(text: string, language: "en" | "hi" | "hinglish", projectType: string = "website"): SimpleMatch[] {
   const out: SimpleMatch[] = [];
   const overlaps = (s: Span) => out.some((o) => s.start < o.span.end && s.end > o.span.start && o.key !== "features");
   let m: RegExpExecArray | null;
+  const sentenceOf = (pos: number) => sentenceBounds(text, pos);
 
   for (const p of RESP_PATTERNS) {
     p.re.lastIndex = 0;
@@ -569,9 +669,10 @@ export function findSimple(text: string, language: "en" | "hi" | "hinglish"): Si
   let businessFound = false;
   while ((m = BUSINESS_RE.exec(text))) {
     const noun = m[1];
-    const city = m[2];
+    let city: string | undefined = m[2] ?? m[3];
+    if (city && CITY_STOP.has(city.toLowerCase())) city = undefined;
     const nounStart = m.index + m[0].indexOf(noun);
-    const span = { start: nounStart, end: m.index + m[0].length };
+    const span = { start: nounStart, end: city ? m.index + m[0].length : nounStart + noun.length };
     if (overlaps(span) || businessFound) continue;
     businessFound = true;
     out.push({ span, key: "business", value: `${noun.toLowerCase()}${city ? ` in ${city}` : ""}`, title: "Business", confirmed: true, reason: "Business named" });
@@ -579,10 +680,11 @@ export function findSimple(text: string, language: "en" | "hi" | "hinglish"): Si
   if (!businessFound) {
     BUSINESS_POST_RE.lastIndex = 0;
     if ((m = BUSINESS_POST_RE.exec(text))) {
-      const span = { start: m.index, end: m.index + m[1].length };
+      const city = m[2] && !CITY_STOP.has(m[2].toLowerCase()) ? m[2] : undefined;
+      const span = { start: m.index, end: city ? m.index + m[0].length : m.index + m[1].length };
       if (!overlaps(span)) {
         businessFound = true;
-        out.push({ span, key: "business", value: m[1].toLowerCase(), title: "Business", confirmed: true, reason: "Business named" });
+        out.push({ span, key: "business", value: `${m[1].toLowerCase()}${city ? ` in ${city}` : ""}`, title: "Business", confirmed: true, reason: "Business named" });
       }
     }
   }
@@ -598,6 +700,7 @@ export function findSimple(text: string, language: "en" | "hi" | "hinglish"): Si
   const platforms: string[] = [];
   let platformSpan: Span | null = null;
   while ((m = PLATFORM_RE.exec(text))) {
+    if (projectType === "mobile" && /^(?:android|ios|kotlin|swift)$/i.test(m[0])) continue; // app platforms, handled below
     const before = text.slice(Math.max(0, m.index - 25), m.index);
     const after = text.slice(m.index + m[0].length, m.index + m[0].length + 25);
     if (!PLATFORM_CONTEXT.test(before) && !/^\s*(?:preferred|prefer|me|mein|par|pe|chahiye|only|based|site|website|pe banao|me banao|wala)/i.test(after)) continue;
@@ -609,6 +712,155 @@ export function findSimple(text: string, language: "en" | "hi" | "hinglish"): Si
     // keep the span tight if there are several platforms far apart
     const uniq = unique(platforms.map((p) => p.toLowerCase()));
     out.push({ span: platformSpan.end - platformSpan.start > 80 ? { start: platformSpan.start, end: platformSpan.start + platforms[0].length } : platformSpan, key: "platform", value: uniq.join(", "), title: "Platform", confirmed: uniq.length <= 2, reason: uniq.length <= 2 ? "Platform named" : "Several platforms listed; preference unsettled" });
+  }
+  // "whatever you recommend": the platform is left open, even if one was named in the same breath
+  RECOMMEND_RE.lastIndex = 0;
+  while ((m = RECOMMEND_RE.exec(text))) {
+    const sb = sentenceOf(m.index);
+    const sentence = text.slice(sb.start, sb.end);
+    if (!PLATFORM_WORDS_RE.test(sentence)) continue;
+    const existing = out.find((o) => o.key === "platform" && o.span.start >= sb.start && o.span.end <= sb.end);
+    if (existing) {
+      existing.confirmed = false;
+      existing.reason = `Preference left open ("${m[0]}")`;
+      existing.span = { start: existing.span.start, end: m.index + m[0].length };
+    } else {
+      let start = sb.start;
+      while (start < m.index && /\s/.test(text[start])) start++;
+      const span = m.index + m[0].length - start > 140 ? { start: m.index, end: m.index + m[0].length } : { start, end: m.index + m[0].length };
+      out.push({ span, key: "platform", value: "Left to the builder", title: "Platform", confirmed: false, reason: "Preference left open; a recommendation still needs the client's yes" });
+    }
+    break;
+  }
+
+  // Forms: where do enquiries go?
+  FORMS_RE.lastIndex = 0;
+  if ((m = FORMS_RE.exec(text))) {
+    const dest = (m[1] ?? m[2] ?? "").toLowerCase();
+    const value = /\[email/.test(dest) ? "An email address (given)" : /\[phone/.test(dest) ? "A phone / WhatsApp number (given)" : /whatsapp/.test(dest) ? "WhatsApp" : /sheet|excel/.test(dest) ? "Google Sheet" : /gmail|mail|inbox/.test(dest) ? "Email" : /crm/.test(dest) ? "CRM" : dest;
+    out.push({ span: { start: m.index, end: m.index + m[0].length }, key: "forms_delivery", value, title: "Where enquiries go", confirmed: true, reason: "Destination stated" });
+  }
+
+  // Users and roles (web and mobile apps)
+  {
+    USERS_RE.lastIndex = 0;
+    const hits: { role: string; start: number; end: number }[] = [];
+    while ((m = USERS_RE.exec(text))) hits.push({ role: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length });
+    const bySentence = new Map<number, typeof hits>();
+    for (const h of hits) {
+      const b = sentenceOf(h.start);
+      const list = bySentence.get(b.start) ?? [];
+      list.push(h);
+      bySentence.set(b.start, list);
+    }
+    for (const [start, list] of bySentence) {
+      const b = sentenceOf(start);
+      const sentence = text.slice(b.start, b.end);
+      const roles = unique(list.map((h) => h.role.replace(/s$/, "")));
+      if (!USERS_CONTEXT.test(sentence)) continue;
+      if (roles.every((r) => r === "user" || r === "client")) continue;
+      const span = list[list.length - 1].end - list[0].start < 100 ? { start: list[0].start, end: list[list.length - 1].end } : { start: list[0].start, end: list[0].end };
+      out.push({ span, key: "users", value: roles.join(", "), title: "User roles", confirmed: true, reason: "Roles named" });
+      break;
+    }
+  }
+
+  // Data and integrations
+  {
+    INTEG_RE.lastIndex = 0;
+    const hits: { name: string; start: number; end: number }[] = [];
+    while ((m = INTEG_RE.exec(text))) hits.push({ name: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length });
+    const bySentence = new Map<number, typeof hits>();
+    for (const h of hits) {
+      const b = sentenceOf(h.start);
+      const list = bySentence.get(b.start) ?? [];
+      list.push(h);
+      bySentence.set(b.start, list);
+    }
+    for (const [start, list] of bySentence) {
+      const b = sentenceOf(start);
+      const sentence = text.slice(b.start, b.end);
+      const hedged = HEDGE_RE.test(sentence) || RECOMMEND_RE.test(sentence);
+      HEDGE_RE.lastIndex = 0;
+      RECOMMEND_RE.lastIndex = 0;
+      const names = unique(list.map((h) => h.name));
+      const span = list[list.length - 1].end - list[0].start < 80 ? { start: list[0].start, end: list[list.length - 1].end } : { start: list[0].start, end: list[0].end };
+      out.push({ span, key: "data_integrations", value: names.join(", "), title: "Integrations", confirmed: !hedged, reason: hedged ? "Mentioned with a hedge; not settled" : "Named" });
+    }
+  }
+
+  // App platforms (mobile projects)
+  if (projectType === "mobile") {
+    APP_PLATFORMS_RE.lastIndex = 0;
+    let best: { span: Span; value: string } | null = null;
+    while ((m = APP_PLATFORMS_RE.exec(text))) {
+      const raw = m[0].toLowerCase();
+      const both = /android/.test(raw) && /ios|iphone|apple|both|dono/.test(raw);
+      const value = both || /play store and app store|both/.test(raw) ? "Android + iOS" : /android first/.test(raw) ? "Android first (iOS later)" : /android|play store/.test(raw) ? "Android" : /pwa/.test(raw) ? "PWA" : "iOS";
+      const cand = { span: { start: m.index, end: m.index + m[0].length }, value };
+      if (!best || (value === "Android + iOS" && best.value !== "Android + iOS")) best = cand;
+    }
+    if (best) out.push({ span: best.span, key: "app_platforms", value: best.value, title: "App platforms", confirmed: true, reason: "Platforms named" });
+  }
+
+  // Brand deliverables (brand projects)
+  if (projectType === "brand") {
+    BRAND_RE.lastIndex = 0;
+    const hits: { name: string; start: number; end: number }[] = [];
+    while ((m = BRAND_RE.exec(text))) hits.push({ name: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length });
+    if (hits.length) {
+      const first = sentenceOf(hits[0].start);
+      const inFirst = hits.filter((h) => h.start >= first.start && h.end <= first.end);
+      const names = unique(hits.map((h) => h.name));
+      const span = inFirst.length > 1 && inFirst[inFirst.length - 1].end - inFirst[0].start < 160 ? { start: inFirst[0].start, end: inFirst[inFirst.length - 1].end } : { start: hits[0].start, end: hits[0].end };
+      out.push({ span, key: "brand_deliverables", value: names.join(", "), title: "Brand deliverables", confirmed: true, reason: "Deliverables named" });
+    }
+  }
+
+  // Content deliverables (content projects)
+  if (projectType === "content") {
+    CONTENT_RE.lastIndex = 0;
+    const hits: { text: string; start: number; end: number }[] = [];
+    while ((m = CONTENT_RE.exec(text))) {
+      const noun = m[2].toLowerCase();
+      if (!m[1] && /^(?:posts?|videos?|emails?|descriptions?|blogs?)$/.test(noun)) continue; // too generic without a count
+      hits.push({ text: `${m[1] ? `${m[1]} ` : ""}${noun}${m[3] ? ` (${m[3]} words)` : ""}`, start: m.index, end: m.index + m[0].length });
+    }
+    if (hits.length) {
+      const first = sentenceOf(hits[0].start);
+      const inFirst = hits.filter((h) => h.start >= first.start && h.end <= first.end);
+      const span = inFirst.length > 1 && inFirst[inFirst.length - 1].end - inFirst[0].start < 160 ? { start: inFirst[0].start, end: inFirst[inFirst.length - 1].end } : { start: hits[0].start, end: hits[0].end };
+      out.push({ span, key: "content_deliverables", value: unique(hits.map((h) => h.text)).join(", "), title: "Content deliverables", confirmed: true, reason: "Deliverables named" });
+    }
+  }
+
+  // Legal pages
+  {
+    LEGAL_RE.lastIndex = 0;
+    const hits: { name: string; start: number; end: number }[] = [];
+    while ((m = LEGAL_RE.exec(text))) hits.push({ name: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length });
+    if (hits.length) {
+      const first = sentenceOf(hits[0].start);
+      const inFirst = hits.filter((h) => h.start >= first.start && h.end <= first.end);
+      const span = inFirst.length > 1 && inFirst[inFirst.length - 1].end - inFirst[0].start < 120 ? { start: inFirst[0].start, end: inFirst[inFirst.length - 1].end } : { start: hits[0].start, end: hits[0].end };
+      out.push({ span, key: "legal_pages", value: unique(hits.map((h) => h.name)).join(", "), title: "Legal pages", confirmed: true, reason: "Pages named" });
+    }
+  }
+
+  // Design references by name ("like Swiggy", "zomato jaisa look")
+  REF_RE.lastIndex = 0;
+  while ((m = REF_RE.exec(text))) {
+    const name = (m[1] ?? m[2] ?? "").trim();
+    if (!name) continue;
+    const ok = REF_BRANDS_RE.test(name) || (/^[A-Z]/.test(name) && !REF_STOP.has(name.toLowerCase()) && !/^\[/.test(name));
+    if (!ok) continue;
+    const after = text.slice(m.index + m[0].length, m.index + m[0].length + 25);
+    const before = text.slice(Math.max(0, m.index - 12), m.index);
+    if (/^\s*(?:toh\s+|to\s+)?(?:nahi|nhi|not)\b/i.test(after) || /\b(?:not|nahi|nothing)\s*$/i.test(before)) continue;
+    const span = { start: m.index, end: m.index + m[0].length };
+    if (overlaps(span)) continue;
+    out.push({ span, key: "design_refs", value: name, title: "Design reference", confirmed: true, reason: "Named reference" });
+    break;
   }
 
   DOMAIN_RE.lastIndex = 0;
@@ -641,8 +893,17 @@ export function findSimple(text: string, language: "en" | "hi" | "hinglish"): Si
   MAINT_RE.lastIndex = 0;
   if ((m = MAINT_RE.exec(text))) {
     const span = { start: m.index, end: m.index + m[0].length };
+    const sb = sentenceOf(m.index);
+    const sentence = text.slice(sb.start, sb.end);
+    const asked = text[sb.end] === "?" || /\b(?:tell (?:us|me)|let (?:us|me) know|what about|how much|kitna|charges?|cost|rate|quote|batao|bataiye|options?)\b/i.test(sentence);
     const self = /yourself|ourselves|myself|in-?house|khud|on my own|on our own|we(?:'ll| will)|i(?:'ll| will)/i.test(m[0]);
-    out.push({ span, key: "maintenance", value: self ? "Client maintains the site" : "Ongoing maintenance wanted", title: "Maintenance", confirmed: true, reason: "Stated" });
+    if (asked && !self) {
+      out.push({ span, key: "maintenance", value: m[0], title: "Maintenance", confirmed: false, reason: "Asked about, not decided" });
+    } else {
+      const dur = m[0].match(/\b(a|an|one|ek|six|\d+)\s*(year|years|month|months|saal|mahine)\b/i);
+      const value = self ? "Client maintains the site" : dur ? `Support for ${/^(?:a|an|one|ek)$/i.test(dur[1]) ? "1" : dur[1]} ${/year|saal/i.test(dur[2]) ? "year(s)" : "month(s)"}` : "Ongoing maintenance wanted";
+      out.push({ span, key: "maintenance", value, title: "Maintenance", confirmed: true, reason: "Stated" });
+    }
   }
 
   MOBILE_RE.lastIndex = 0;

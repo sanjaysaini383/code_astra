@@ -1,0 +1,114 @@
+import type { Metadata } from "next";
+import { DECISION_MAP, GROUPS, LEXICON } from "@/lib/engine/review";
+
+export const metadata: Metadata = { title: "How BriefReady works" };
+
+const STAGES = [
+  {
+    n: 1,
+    title: "Mask personal data",
+    text: "Emails, phone numbers and greeted or signed names are replaced with tokens before any model sees the text. An offset table maps every token back, so quotes still point at the original words.",
+  },
+  {
+    n: 2,
+    title: "Read what the code can read",
+    text: "A rule-based extractor reads money (15k, 1.5L, ₹25,000 fixed), dates (absolute, relative, Hinglish), URLs, page lists, named and optional features, exclusions (\"no blog\", \"login nahi chahiye\"), responsibilities and the business. This runs with no model key at all.",
+  },
+  {
+    n: 3,
+    title: "Ask the model for candidates",
+    text: "When a key is configured, Gemini Flash proposes further points as JSON, each with a verbatim quote. It cannot write the brief and it cannot label anything Missing. Its output is a proposal, not a result.",
+  },
+  {
+    n: 4,
+    title: "Gate every candidate",
+    text: "Gate 1: the quote must exist in the request (exact, then normalised, then a fuzzy match at 85% similarity or better); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific. A budget needs a currency and no hedge; a launch date must be absolute and not a start date; an exclusion must contain a negation; a vague-only value is downgraded to Unclear.",
+  },
+  {
+    n: 5,
+    title: "Diff against the Decision Map",
+    text: "Each project type has a list of decisions a quote depends on. Anything the request never touched is listed as Missing. Every Unclear or Missing point becomes one question, ranked by what it blocks: the quote first, then the start, then launch.",
+  },
+  {
+    n: 6,
+    title: "Assemble the brief in code",
+    text: "The brief is built from Confirmed points only. Every other field reads \"To be confirmed\", with the client's hedged words as a note. The checklist, the summary and the Markdown export come from the same data, so nothing is written twice.",
+  },
+];
+
+export default function HowItWorks() {
+  return (
+    <div className="mx-auto max-w-[860px] px-4 sm:px-6 py-10">
+      <h1 className="text-3xl font-bold tracking-tight">How it works</h1>
+      <p className="mt-2 text-muted">
+        BriefReady is a six-stage pipeline. The language model is one stage of six and never has the last word; the labels are decided by code
+        that can show its evidence.
+      </p>
+
+      <ol className="mt-8 flex flex-col gap-4">
+        {STAGES.map((s) => (
+          <li key={s.n} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-line pt-3">
+            <span className="inline-flex w-8 h-8 items-center justify-center bg-ink text-white font-bold rounded-sm">{s.n}</span>
+            <div>
+              <h2 className="font-bold">{s.title}</h2>
+              <p className="text-sm text-muted mt-1">{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <h2 className="mt-10 text-xl font-bold">The three labels</h2>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
+        <div className="border border-ok bg-ok-bg rounded-md p-3">
+          <dt className="font-bold text-ok">Confirmed</dt>
+          <dd className="mt-1 text-ink">The client stated it with a specific value, and the quote is in the request. Only these build the brief.</dd>
+        </div>
+        <div className="border border-unclear bg-unclear-bg rounded-md p-3">
+          <dt className="font-bold text-unclear">Unclear</dt>
+          <dd className="mt-1 text-ink">The client mentioned it, but with a vague, hedged, relative or currency-less value. One question each.</dd>
+        </div>
+        <div className="border border-ink rounded-md p-3">
+          <dt className="font-bold">Missing</dt>
+          <dd className="mt-1 text-ink">The request never touched it. Listed from the Decision Map for the project type, not guessed.</dd>
+        </div>
+      </dl>
+
+      <h2 className="mt-10 text-xl font-bold">What the tool never does</h2>
+      <ul className="mt-2 list-disc ml-5 text-sm text-ink">
+        <li>It never writes a value the client did not state. A number without a currency stays Unclear.</li>
+        <li>It never shows a quote that is not in the request. Candidates with invented quotes are dropped and logged.</li>
+        <li>It never sends personal data to the model. Names, emails and phone numbers are masked first.</li>
+        <li>It never stores the request on a server. Drafts live in this browser only.</li>
+        <li>It never connects to WhatsApp, email or a CRM. You copy, you send.</li>
+      </ul>
+
+      <h2 className="mt-10 text-xl font-bold">The Decision Map</h2>
+      <p className="mt-1 text-sm text-muted">
+        {DECISION_MAP.length} decisions in {GROUPS.length} groups, filtered by project type. The lexicon of vague words has {LEXICON.length} entries in
+        English, Hinglish and Hindi.
+      </p>
+      <div className="mt-3 border border-line rounded-md overflow-hidden">
+        <table className="w-full text-sm">
+          <thead className="bg-paper">
+            <tr className="text-left">
+              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Decision</th>
+              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Group</th>
+              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Blocks</th>
+              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            {DECISION_MAP.map((e) => (
+              <tr key={e.key} className="border-t border-line align-top">
+                <td className="px-2 py-1.5 font-medium">{e.label}</td>
+                <td className="px-2 py-1.5 text-muted">{GROUPS.find((g) => g.id === e.group)?.label}</td>
+                <td className="px-2 py-1.5 text-muted">{e.blocks}</td>
+                <td className="px-2 py-1.5 text-muted">{e.reason}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

@@ -5,7 +5,7 @@
  */
 import { findVagueTerms } from "./lexicon";
 import { entryByKey } from "./knowledge";
-import { findFeatures, findNegations, findPageLists, findSimple, findUrls, formatAmount, moneyIsSpecific, parseDates, parseMoney } from "./parse";
+import { dateContext, findFeatures, findNegations, findPageLists, findSimple, findUrls, formatAmount, moneyIsSpecific, parseDates, parseMoney } from "./parse";
 import type { Candidate, Language, ProjectType, Span } from "./types";
 
 export interface CodeExtractOptions {
@@ -72,11 +72,12 @@ export function codeExtract(masked: string, language: Language, projectType: Pro
 
   // Dates
   for (const d of parseDates(masked, opts.now)) {
-    if (!allowed("launch_date")) continue;
-    const startDate = d.startDate;
+    const key = dateContext(masked, d.span) === "content" ? "content_deadline" : "launch_date";
+    if (!allowed(key)) continue;
+    const startDate = key === "launch_date" && d.startDate;
     out.push({
-      key: "launch_date",
-      title: startDate ? "Start date" : "Launch date",
+      key,
+      title: key === "content_deadline" ? "Content deadline" : startDate ? "Start date" : "Launch date",
       value: d.iso ? (d.relative ? `${d.raw} (about ${d.iso})` : d.iso) : d.raw,
       quote: quote(d.span),
       label: d.relative || startDate ? "unclear" : "confirmed",
@@ -123,8 +124,9 @@ export function codeExtract(masked: string, language: Language, projectType: Pro
   }
 
   // Responsibilities, business, platform, domain, revisions, payment, maintenance, mobile
-  for (const s of findSimple(masked, language)) {
+  for (const s of findSimple(masked, language, projectType)) {
     if (!allowed(s.key)) continue;
+    if (negations.some((n) => s.span.start < n.span.end && s.span.end > n.span.start)) continue;
     out.push({ key: s.key, title: s.title, value: s.value, quote: quote(s.span), label: s.confirmed ? "confirmed" : "unclear", reason: s.reason, meta: s.meta, source: "lexicon" });
   }
 

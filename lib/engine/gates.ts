@@ -25,7 +25,7 @@ export interface GateResult {
 }
 
 const SPECIFIC_NOUNS =
-  /\b(?:home|about|contact|services?|menu|gallery|blog|shop|store|pricing|faq|portfolio|team|booking|login|cart|checkout|form|whatsapp|map|razorpay|wordpress|shopify|wix|webflow|react|next\.?js|flutter|android|ios|html|pdf|seo|instagram|facebook|youtube|photos?|images?|logo|text|content|copy|menu|domain|hosting|advance|milestone|revision|rupees?|inr|usd|yes|no|haan|nahi|english|hindi|marathi|tamil|bengali|gujarati|kannada|telugu)\b/i;
+  /\b(?:tally|upi|paytm|phonepe|stripe|gmail|email|sheets?|crm|privacy|terms|refund|responsive|mobile|iphone|scripts?|articles?|captions?|palette|fonts?|packaging|labels?|letterheads?|cards?|admin|teacher|student|customer|retailer|member|parent|staff|guest|trainer|vendor|support|maintenance|milestones?|monthly|training|builder|left to|home|about|contact|services?|menu|gallery|blog|shop|store|pricing|faq|portfolio|team|booking|login|cart|checkout|form|whatsapp|map|razorpay|wordpress|shopify|wix|webflow|react|next\.?js|flutter|android|ios|html|pdf|seo|instagram|facebook|youtube|photos?|images?|logo|text|content|copy|menu|domain|hosting|advance|milestone|revision|rupees?|inr|usd|yes|no|haan|nahi|english|hindi|marathi|tamil|bengali|gujarati|kannada|telugu)\b/i;
 
 function hasSpecificValue(value: string, quote: string, language: Language, key?: string | null, source?: string): { ok: boolean; reason: string } {
   const v = `${value} ${quote}`;
@@ -37,7 +37,7 @@ function hasSpecificValue(value: string, quote: string, language: Language, key?
   if (SPECIFIC_NOUNS.test(v)) return { ok: true, reason: "Names a specific item" };
   // a proper noun not at sentence start (e.g. "Pune", "Blue Tokai")
   if (/(?:^|[^.!?\n]\s)[A-Z][a-z]{2,}/.test(quote.trim().replace(/^[A-Z]/, "x"))) return { ok: true, reason: "Names a specific person, place or company" };
-  if (/\b(?:yes|no|haan|nahi|not needed|excluded|will|won't|we'll|i'll|hum|main)\b/i.test(v)) return { ok: true, reason: "An explicit statement" };
+  if (/\b(?:yes|no|haan|nahi|not needed|excluded|will|won't|we'll|i'll|hum|main|myself|ourselves|yourself|khud|maintains?|manages?|edits?|updates?)\b/i.test(v)) return { ok: true, reason: "An explicit statement" };
   return { ok: false, reason: "No specific value (number, date, name, list, URL or yes/no) in the quote" };
 }
 
