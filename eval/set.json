@@ -1,0 +1,876 @@
+{
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "en-001",
+      "language": "en",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Build a modern website quickly",
+      "gold": {
+        "confirmed": [],
+        "unclear": [
+          { "key": "design_refs", "quote": "modern" },
+          { "key": "launch_date", "quote": "quickly" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-002",
+      "language": "en",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Need a simple website for my dental clinic in Indore. Home, services, contact. Budget around 15k. Should be done by Jan end.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "dental clinic, Indore", "quote": "dental clinic in Indore" },
+          { "key": "pages", "value": "Home, Services, Contact", "quote": "Home, services, contact" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "simple" },
+          { "key": "budget", "quote": "around 15k" },
+          { "key": "launch_date", "quote": "by Jan end" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-003",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Hi Ravi,\n\nWe're opening a cafe in Pune next month and need a website before the launch. Pages: home, menu, about, gallery, contact. We'll send photos and the menu by 20 Dec. I will write the text myself. Please add a WhatsApp button and Google Maps on the contact page. Online ordering if possible, but not a must right now. Budget is ₹25,000 fixed. We already own the domain (bought on GoDaddy). Something clean, like bluetokai.com. No blog needed.\n\nRegards,\nMeena\n98765 43210",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "cafe, Pune", "quote": "opening a cafe in Pune" },
+          { "key": "pages", "value": "Home, Menu, About, Gallery, Contact", "quote": "home, menu, about, gallery, contact" },
+          { "key": "images_owner", "value": "client", "quote": "We'll send photos and the menu" },
+          { "key": "content_deadline", "value": "20 Dec", "quote": "by 20 Dec" },
+          { "key": "copy_owner", "value": "client", "quote": "I will write the text myself" },
+          { "key": "features", "value": "WhatsApp button", "quote": "WhatsApp button" },
+          { "key": "features", "value": "Google Maps embed", "quote": "Google Maps on the contact page" },
+          { "key": "budget", "value": "₹25,000 fixed", "quote": "₹25,000 fixed" },
+          { "key": "domain_hosting", "value": "client owns domain (GoDaddy)", "quote": "We already own the domain" },
+          { "key": "design_refs", "value": "bluetokai.com", "quote": "like bluetokai.com" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "next month" },
+          { "key": "features", "quote": "Online ordering if possible" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "No blog needed" }
+        ]
+      }
+    },
+    {
+      "id": "en-004",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "hi i need website for my salon in jaipur asap nothing fancy just 3-4 pages with pics and a book appointment button maybe also instagram feed budget is low pls tell me ur charges",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "salon, Jaipur", "quote": "salon in jaipur" },
+          { "key": "features", "value": "appointment booking button", "quote": "book appointment button" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "asap" },
+          { "key": "design_refs", "quote": "nothing fancy" },
+          { "key": "pages", "quote": "3-4 pages" },
+          { "key": "features", "quote": "maybe also instagram feed" },
+          { "key": "budget", "quote": "budget is low" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-005",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "rich",
+      "text": "Hello, I run a coaching institute in Kota (Vidya Peak Classes) and want a web portal for students. Requirements:\n- Admin, teacher and student logins\n- Upload PDF notes and video links per batch\n- Attendance marking by teachers\n- Fee reminders on WhatsApp\n- Online test with MCQs (optional for phase 1)\nWe have about 400 students. Must work on cheap Android phones. Budget Rs 1.5L max, can pay 40% advance and rest on delivery. Need it live by 1 April 2027 for the new session. Two rounds of revisions is fine. We do not need a payment gateway, fees are collected in cash.\nContact me at vidyapeak.kota@example.com\nThanks, Suresh",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "coaching institute, Kota", "quote": "coaching institute in Kota" },
+          { "key": "users", "value": "admin, teacher, student", "quote": "Admin, teacher and student logins" },
+          { "key": "features", "value": "notes and video upload per batch", "quote": "Upload PDF notes and video links per batch" },
+          { "key": "features", "value": "attendance marking", "quote": "Attendance marking by teachers" },
+          { "key": "data_integrations", "value": "WhatsApp reminders", "quote": "Fee reminders on WhatsApp" },
+          { "key": "mobile", "value": "mobile-first, low-end Android", "quote": "Must work on cheap Android phones" },
+          { "key": "budget", "value": "₹1,50,000 ceiling", "quote": "Budget Rs 1.5L max" },
+          { "key": "payment_schedule", "value": "40% advance, balance on delivery", "quote": "40% advance and rest on delivery" },
+          { "key": "launch_date", "value": "1 April 2027", "quote": "by 1 April 2027" },
+          { "key": "revisions", "value": "2", "quote": "Two rounds of revisions" }
+        ],
+        "unclear": [
+          { "key": "features", "quote": "Online test with MCQs (optional for phase 1)" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "We do not need a payment gateway" }
+        ]
+      }
+    },
+    {
+      "id": "en-006",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "want website for my kirana store so ppl can see wat we have n order on whatsapp. cheap n quick pls",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "kirana store", "quote": "kirana store" },
+          { "key": "features", "value": "WhatsApp ordering", "quote": "order on whatsapp" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "cheap" },
+          { "key": "launch_date", "quote": "quick" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-007",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "We are a CA firm in Ahmedabad with 3 partners and need a professional website. Pages required: Home, About Us, Services, Team, Blog, Contact. Enquiries from the contact form should come to our office email. We will provide all the text. Team photos and logo are ready with us. WordPress preferred so our junior can post blog articles himself. Mobile responsive is a must. Timeline: before 31 March. Budget: Rs. 40,000/-. We also want you to maintain it for a year, tell us the AMC charges separately. No e-commerce or payment needed.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "CA firm, Ahmedabad", "quote": "CA firm in Ahmedabad" },
+          { "key": "pages", "value": "Home, About Us, Services, Team, Blog, Contact", "quote": "Home, About Us, Services, Team, Blog, Contact" },
+          { "key": "features", "value": "contact form", "quote": "Enquiries from the contact form" },
+          { "key": "features", "value": "blog", "quote": "post blog articles" },
+          { "key": "forms_delivery", "value": "office email", "quote": "come to our office email" },
+          { "key": "copy_owner", "value": "client", "quote": "We will provide all the text" },
+          { "key": "images_owner", "value": "client", "quote": "Team photos and logo are ready with us" },
+          { "key": "platform", "value": "WordPress", "quote": "WordPress preferred" },
+          { "key": "mobile", "value": "responsive", "quote": "Mobile responsive is a must" },
+          { "key": "launch_date", "value": "31 March", "quote": "before 31 March" },
+          { "key": "budget", "value": "₹40,000", "quote": "Rs. 40,000/-" },
+          { "key": "maintenance", "value": "1-year AMC (to be quoted)", "quote": "maintain it for a year" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "professional" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "No e-commerce or payment needed" }
+        ]
+      }
+    },
+    {
+      "id": "en-008",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "Hey, Sunil here from Lucknow. gym website needed!! something like cult.fit but smaller lol. pages - home about membership plans trainers contact etc. we have photos. want it live before new year. budget approx 20k INR+ depending on work. also google reviews section if u can do it. call me 9123456780",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "gym (Lucknow)", "quote": "gym website needed" },
+          { "key": "design_refs", "value": "cult.fit (smaller)", "quote": "something like cult.fit" },
+          { "key": "pages", "value": "Home, About, Membership plans, Trainers, Contact", "quote": "home about membership plans trainers contact" },
+          { "key": "images_owner", "value": "client", "quote": "we have photos" }
+        ],
+        "unclear": [
+          { "key": "pages", "quote": "contact etc" },
+          { "key": "launch_date", "quote": "before new year" },
+          { "key": "budget", "quote": "approx 20k INR+" },
+          { "key": "features", "quote": "google reviews section if u can do it" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-009",
+      "language": "en",
+      "projectType": "brand",
+      "style": "rich",
+      "text": "Hi, we are launching a D2C skincare brand from Bengaluru called Mitti & Mogra. We need a logo, colour palette, fonts and packaging labels for 3 products. We like the look of minimalist brands, something premium but not boring. Tagline is ready and we will write all product copy ourselves. Product photos are being shot next week. Launch is 14 February. Budget ₹60,000 for the whole identity. Three revision rounds please.\nEmail: hello.mittimogra@example.com",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "D2C skincare brand, Bengaluru", "quote": "D2C skincare brand from Bengaluru" },
+          { "key": "brand_deliverables", "value": "logo, palette, fonts, 3 packaging labels", "quote": "logo, colour palette, fonts and packaging labels for 3 products" },
+          { "key": "copy_owner", "value": "client", "quote": "write all product copy ourselves" },
+          { "key": "images_owner", "value": "client (shoot in progress)", "quote": "Product photos are being shot next week" },
+          { "key": "launch_date", "value": "14 February", "quote": "Launch is 14 February" },
+          { "key": "budget", "value": "₹60,000", "quote": "Budget ₹60,000" },
+          { "key": "revisions", "value": "3", "quote": "Three revision rounds" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "premium but not boring" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-010",
+      "language": "en",
+      "projectType": "mobile",
+      "style": "rich",
+      "text": "We run a CBSE school in Nagpur (around 1200 students) and want a parent app. Android first, iOS can come later. Features: daily homework, attendance, fee due reminders, circulars with PDF, and a simple chat between class teacher and parent. Admin panel for the office staff. Should connect with our existing Tally for fees if possible. Budget is 3 lakh rupees for v1, we will pay in 3 milestones. Launch before the new session in April. Not sure about push notifications yet. School logo and photos we will give.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "CBSE school, Nagpur", "quote": "CBSE school in Nagpur" },
+          { "key": "app_platforms", "value": "Android (iOS later)", "quote": "Android first" },
+          { "key": "features", "value": "homework, attendance, fee reminders, circulars", "quote": "daily homework, attendance, fee due reminders, circulars with PDF" },
+          { "key": "features", "value": "teacher-parent chat", "quote": "chat between class teacher and parent" },
+          { "key": "users", "value": "parent, teacher, office admin", "quote": "Admin panel for the office staff" },
+          { "key": "budget", "value": "₹3,00,000", "quote": "3 lakh rupees" },
+          { "key": "payment_schedule", "value": "3 milestones", "quote": "pay in 3 milestones" },
+          { "key": "images_owner", "value": "client", "quote": "School logo and photos we will give" }
+        ],
+        "unclear": [
+          { "key": "data_integrations", "quote": "Tally for fees if possible" },
+          { "key": "launch_date", "quote": "before the new session in April" },
+          { "key": "features", "quote": "Not sure about push notifications yet" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-011",
+      "language": "en",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Landing page for my new protein bar brand. One page only, with a buy now button linked to Amazon. Need it by 20 Dec. Budget ₹8,000.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "protein bar brand (D2C)", "quote": "protein bar brand" },
+          { "key": "pages", "value": "1 landing page", "quote": "One page only" },
+          { "key": "features", "value": "buy-now link to Amazon", "quote": "buy now button linked to Amazon" },
+          { "key": "launch_date", "value": "20 Dec", "quote": "by 20 Dec" },
+          { "key": "budget", "value": "₹8,000", "quote": "Budget ₹8,000" }
+        ],
+        "unclear": [],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-012",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "sparse",
+      "text": "Need a small web app for my tuition centre to track fees and attendance. Nothing complicated. Around 30-40k budget, want it soon.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "tuition centre", "quote": "tuition centre" },
+          { "key": "features", "value": "fee and attendance tracking", "quote": "track fees and attendance" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "Around 30-40k" },
+          { "key": "launch_date", "quote": "soon" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-013",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "NGO website needed for our trust in bhubaneswar we do education for slum kids. need donate button razorpay, photo gallery, about, our work, contact, volunteer form. we have a logo n some photos. text we will write bt pls help with english. no budget decided yet maybe 10-12k. need before 26 jan for our annual event. - Debasis, 99887 76655",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "NGO trust, Bhubaneswar", "quote": "our trust in bhubaneswar" },
+          { "key": "features", "value": "donations via Razorpay", "quote": "donate button razorpay" },
+          { "key": "features", "value": "volunteer form", "quote": "volunteer form" },
+          { "key": "pages", "value": "Gallery, About, Our work, Contact", "quote": "photo gallery, about, our work, contact" },
+          { "key": "images_owner", "value": "client", "quote": "we have a logo n some photos" },
+          { "key": "copy_owner", "value": "client (wants English help)", "quote": "text we will write" },
+          { "key": "launch_date", "value": "26 Jan", "quote": "before 26 jan" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "maybe 10-12k" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-014",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "I am a wedding photographer based in Udaipur and want a portfolio website. Pages: gallery (split by wedding), films (YouTube embeds), about, contact. The contact form should go to my Gmail. Something like the sites on Pixieset, very minimal, photos first. I have all the photos ready. I will write the text myself. Everything reaches you by 10 Jan. Need it live by 1 Feb for wedding season enquiries. Budget around 25k. Do you also do Instagram feed integration? Would be great. I have a domain already on Hostinger. No maintenance needed, I'll manage myself.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "wedding photographer, Udaipur", "quote": "wedding photographer based in Udaipur" },
+          { "key": "pages", "value": "Gallery, Films, About, Contact", "quote": "gallery (split by wedding), films (YouTube embeds), about, contact" },
+          { "key": "forms_delivery", "value": "Gmail", "quote": "should go to my Gmail" },
+          { "key": "design_refs", "value": "Pixieset-style", "quote": "like the sites on Pixieset" },
+          { "key": "images_owner", "value": "client", "quote": "I have all the photos ready" },
+          { "key": "copy_owner", "value": "client", "quote": "I will write the text myself" },
+          { "key": "content_deadline", "value": "10 Jan", "quote": "by 10 Jan" },
+          { "key": "launch_date", "value": "1 Feb", "quote": "by 1 Feb" },
+          { "key": "domain_hosting", "value": "client owns domain (Hostinger)", "quote": "I have a domain already on Hostinger" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "around 25k" },
+          { "key": "features", "quote": "Do you also do Instagram feed integration" }
+        ],
+        "excluded": [
+          { "key": "maintenance", "quote": "No maintenance needed" }
+        ]
+      }
+    },
+    {
+      "id": "en-015",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "messy",
+      "text": "looking for someone to build a booking system for my futsal turf in kochi. users are customers and one admin (me). customers pick slot n pay online, admin sees calendar n bookings. like playo app but web only. have 2 turfs now will add more. pay via upi/razorpay. budget Rs 50k fixed. need in 3 weeks. also sms confirmation would be nice",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "futsal turf, Kochi", "quote": "futsal turf in kochi" },
+          { "key": "users", "value": "customer, admin", "quote": "customers and one admin" },
+          { "key": "features", "value": "slot booking with online payment", "quote": "customers pick slot n pay online" },
+          { "key": "features", "value": "admin calendar", "quote": "admin sees calendar n bookings" },
+          { "key": "design_refs", "value": "Playo (web only)", "quote": "like playo app" },
+          { "key": "data_integrations", "value": "Razorpay / UPI", "quote": "pay via upi/razorpay" },
+          { "key": "budget", "value": "₹50,000 fixed", "quote": "budget Rs 50k fixed" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "need in 3 weeks" },
+          { "key": "features", "quote": "sms confirmation would be nice" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-016",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Dear Sir/Madam,\nGreetings from Sunrise Valley Public School, Dehradun. We require a new school website as the old one is outdated. Sections: Home, About, Academics, Admissions (with enquiry form), Gallery, Notices, Contact. Form submissions should go to admissions@example.com. We will supply all the text. Photographs are available with the school. Please make it look professional and modern. The site must open properly on mobiles. We would like it ready before the admission season starts. Budget not yet finalised, kindly send a quotation. Also tell us about yearly maintenance.\nThanking you,\nMrs. Anita Verma, Office Coordinator\n+91 9876501234",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "school, Dehradun", "quote": "Sunrise Valley Public School, Dehradun" },
+          { "key": "pages", "value": "Home, About, Academics, Admissions, Gallery, Notices, Contact", "quote": "Home, About, Academics, Admissions (with enquiry form), Gallery, Notices, Contact" },
+          { "key": "features", "value": "enquiry form", "quote": "with enquiry form" },
+          { "key": "forms_delivery", "value": "email", "quote": "should go to admissions@example.com" },
+          { "key": "copy_owner", "value": "client", "quote": "We will supply all the text" },
+          { "key": "images_owner", "value": "client", "quote": "Photographs are available with the school" },
+          { "key": "mobile", "value": "responsive", "quote": "must open properly on mobiles" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "professional and modern" },
+          { "key": "launch_date", "quote": "before the admission season starts" },
+          { "key": "budget", "quote": "Budget not yet finalised" },
+          { "key": "maintenance", "quote": "tell us about yearly maintenance" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-017",
+      "language": "en",
+      "projectType": "content",
+      "style": "rich",
+      "text": "We are a small tea brand from Darjeeling selling online. Need per month: 8 blog articles of 600-800 words and 20 Instagram captions. Topics: tea, health, brewing. Tone warm but not salesy. We will give product details and photos. Rate: ₹1,200 per article and ₹150 per caption, paid monthly on the 5th. First batch needed by 15 January. One round of edits per piece.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "D2C tea brand, Darjeeling", "quote": "small tea brand from Darjeeling selling online" },
+          { "key": "content_deliverables", "value": "8 articles (600-800 words) + 20 captions per month", "quote": "8 blog articles of 600-800 words and 20 Instagram captions" },
+          { "key": "images_owner", "value": "client", "quote": "We will give product details and photos" },
+          { "key": "budget", "value": "₹1,200/article, ₹150/caption", "quote": "₹1,200 per article and ₹150 per caption" },
+          { "key": "payment_schedule", "value": "monthly, on the 5th", "quote": "paid monthly on the 5th" },
+          { "key": "launch_date", "value": "15 January", "quote": "by 15 January" },
+          { "key": "revisions", "value": "1 per piece", "quote": "One round of edits per piece" }
+        ],
+        "unclear": [],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-018",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "sparse",
+      "text": "Small web app for our hostel in Manali: guests check availability and book a bed, we manage rooms from an admin login. Make it look premium. Not in a hurry.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "hostel, Manali", "quote": "hostel in Manali" },
+          { "key": "features", "value": "availability check + bed booking", "quote": "guests check availability and book a bed" },
+          { "key": "users", "value": "guest, admin", "quote": "we manage rooms from an admin login" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "premium" },
+          { "key": "launch_date", "quote": "Not in a hurry" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-019",
+      "language": "en",
+      "projectType": "mobile",
+      "style": "sparse",
+      "text": "Want an app like Swiggy for my cloud kitchen in Noida, Android and iPhone both. How much and how long?",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "cloud kitchen, Noida", "quote": "cloud kitchen in Noida" },
+          { "key": "design_refs", "value": "Swiggy-like", "quote": "like Swiggy" },
+          { "key": "app_platforms", "value": "Android + iOS", "quote": "Android and iPhone both" }
+        ],
+        "unclear": [],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-020",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "URGENT need website for coaching classes in patna for jee neet, pages home about courses results faculty contact, pls make it attractive with animation n all, students shud be able to fill enquiry form, we will send content in 2 days, how much u charge?? hosting we dont have",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "coaching institute (JEE/NEET), Patna", "quote": "coaching classes in patna" },
+          { "key": "pages", "value": "Home, About, Courses, Results, Faculty, Contact", "quote": "home about courses results faculty contact" },
+          { "key": "features", "value": "enquiry form", "quote": "fill enquiry form" },
+          { "key": "copy_owner", "value": "client", "quote": "we will send content" },
+          { "key": "domain_hosting", "value": "none; to be set up", "quote": "hosting we dont have" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "URGENT" },
+          { "key": "design_refs", "quote": "attractive" },
+          { "key": "content_deadline", "quote": "in 2 days" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-021",
+      "language": "en",
+      "projectType": "brand",
+      "style": "sparse",
+      "text": "Logo for my new gym in Surat. Name is IronRoot Fitness. Something bold, black and gold. Budget ₹5,000. Need it this week.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "gym, Surat", "quote": "gym in Surat" },
+          { "key": "brand_deliverables", "value": "logo only", "quote": "Logo for my new gym" },
+          { "key": "design_refs", "value": "black + gold", "quote": "black and gold" },
+          { "key": "budget", "value": "₹5,000", "quote": "Budget ₹5,000" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "this week" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "en-022",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Hi,\nI sell handloom sarees from Varanasi on Instagram and want a proper online store now. Around 60 products to start, more later. Shopify is fine, or whatever you recommend. Need: product pages, cart, Razorpay, COD option, order tracking page, and a size/care guide page. Shipping via Shiprocket. I have product photos but they need editing. Descriptions I will write in Hindi and English. Privacy policy and refund policy pages are also needed since we take payments. Budget 35k to 45k. Can we launch before Diwali? Also need training on how to add products myself afterwards. I have seen a few saree sites and most look cluttered, I want mine to feel premium and uncluttered. I don't have a domain yet. Please tell me what you need from my side and how long this usually takes.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "handloom saree store, Varanasi", "quote": "handloom sarees from Varanasi" },
+          { "key": "features", "value": "cart, Razorpay, COD, order tracking", "quote": "product pages, cart, Razorpay, COD option, order tracking page" },
+          { "key": "pages", "value": "size/care guide", "quote": "size/care guide page" },
+          { "key": "images_owner", "value": "client (editing needed)", "quote": "I have product photos but they need editing" },
+          { "key": "copy_owner", "value": "client", "quote": "Descriptions I will write in Hindi and English" },
+          { "key": "legal_pages", "value": "privacy, refund", "quote": "Privacy policy and refund policy pages are also needed" },
+          { "key": "maintenance", "value": "self-managed after training", "quote": "training on how to add products myself afterwards" },
+          { "key": "domain_hosting", "value": "none yet", "quote": "I don't have a domain yet" }
+        ],
+        "unclear": [
+          { "key": "platform", "quote": "Shopify is fine, or whatever you recommend" },
+          { "key": "budget", "quote": "Budget 35k to 45k" },
+          { "key": "launch_date", "quote": "before Diwali" },
+          { "key": "design_refs", "quote": "premium and uncluttered" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-001",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Bhai ek simple si website chahiye mere salon ke liye Jaipur mein, jaldi se bana do, budget zyada nahi hai, photos hum de denge",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "salon, Jaipur", "quote": "salon ke liye Jaipur mein" },
+          { "key": "images_owner", "value": "client", "quote": "photos hum de denge" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "simple si website" },
+          { "key": "launch_date", "quote": "jaldi se" },
+          { "key": "budget", "quote": "budget zyada nahi hai" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-002",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "messy",
+      "text": "sir mujhe apne restaurant ke liye website banwani hai lucknow me hai, home about gallery vagaira pages, menu aur photos hum denge, zomato jaisa look chahiye, online order nahi chahiye abhi sirf whatsapp pe order aaye, 10-15k tak ka budget hai, kab tak ho jayega",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "restaurant, Lucknow", "quote": "restaurant ke liye website banwani hai lucknow me" },
+          { "key": "images_owner", "value": "client", "quote": "menu aur photos hum denge" },
+          { "key": "design_refs", "value": "Zomato-like", "quote": "zomato jaisa look" },
+          { "key": "features", "value": "WhatsApp ordering", "quote": "sirf whatsapp pe order aaye" }
+        ],
+        "unclear": [
+          { "key": "pages", "quote": "home about gallery vagaira pages" },
+          { "key": "budget", "quote": "10-15k tak ka budget" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "online order nahi chahiye abhi" }
+        ]
+      }
+    },
+    {
+      "id": "hg-003",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Namaste, main Dr. Kavita Rao, Nashik mein physiotherapy clinic chalati hoon. Website chahiye jisme Home, About, Services, Reviews, Contact pages ho. Appointment book karne ka form chahiye aur uska data mere WhatsApp number pe aana chahiye. Google Maps bhi lagana hai. Text main khud likh dungi, logo already hai, clinic ke photos bhi hain. Website WordPress pe banao taaki hum khud edit kar sake. Budget Rs 18,000 fixed hai. Launch 15 January tak karna hai. Baad mein maintenance ki zarurat nahi, hum sambhal lenge. Mera number 98201 45678 hai.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "physiotherapy clinic, Nashik", "quote": "Nashik mein physiotherapy clinic" },
+          { "key": "pages", "value": "Home, About, Services, Reviews, Contact", "quote": "Home, About, Services, Reviews, Contact" },
+          { "key": "features", "value": "appointment form", "quote": "Appointment book karne ka form" },
+          { "key": "features", "value": "Google Maps embed", "quote": "Google Maps bhi lagana hai" },
+          { "key": "forms_delivery", "value": "WhatsApp", "quote": "mere WhatsApp number pe aana chahiye" },
+          { "key": "copy_owner", "value": "client", "quote": "Text main khud likh dungi" },
+          { "key": "images_owner", "value": "client", "quote": "logo already hai, clinic ke photos bhi hain" },
+          { "key": "platform", "value": "WordPress", "quote": "WordPress pe banao" },
+          { "key": "budget", "value": "₹18,000 fixed", "quote": "Rs 18,000 fixed" },
+          { "key": "launch_date", "value": "15 January", "quote": "15 January tak" }
+        ],
+        "unclear": [],
+        "excluded": [
+          { "key": "maintenance", "quote": "maintenance ki zarurat nahi" }
+        ]
+      }
+    },
+    {
+      "id": "hg-004",
+      "language": "hinglish",
+      "projectType": "webapp",
+      "style": "messy",
+      "text": "bhai ek portal chahiye mere kirana wholesale business ke liye bhopal me, retailers ka login ho aur hum admin honge, retailer order daale aur hum stock aur rate update karein, payment gateway nahi chahiye udhaar system hai, tally se jod sako to badhiya, budget lagbhag 1 lakh, 2 mahine me chahiye, excel se data import ho sake to acha rahega",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "kirana wholesaler, Bhopal", "quote": "kirana wholesale business ke liye bhopal me" },
+          { "key": "users", "value": "retailer, admin", "quote": "retailers ka login ho aur hum admin honge" },
+          { "key": "features", "value": "retailer ordering", "quote": "retailer order daale" },
+          { "key": "features", "value": "admin stock/rate management", "quote": "stock aur rate update karein" }
+        ],
+        "unclear": [
+          { "key": "data_integrations", "quote": "tally se jod sako to badhiya" },
+          { "key": "budget", "quote": "lagbhag 1 lakh" },
+          { "key": "launch_date", "quote": "2 mahine me" },
+          { "key": "features", "quote": "excel se data import ho sake to" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "payment gateway nahi chahiye" }
+        ]
+      }
+    },
+    {
+      "id": "hg-005",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Coaching institute ki website chahiye Jaipur me, kuch pages hi honge, sasta aur accha kaam chahiye. Rate batao.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "coaching institute, Jaipur", "quote": "Coaching institute ki website chahiye Jaipur me" }
+        ],
+        "unclear": [
+          { "key": "pages", "quote": "kuch pages hi honge" },
+          { "key": "budget", "quote": "sasta" },
+          { "key": "design_refs", "quote": "accha kaam" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-006",
+      "language": "hinglish",
+      "projectType": "mobile",
+      "style": "rich",
+      "text": "Hum Indore me ek gym chain chalate hain, 3 branches. Members ke liye app chahiye Android aur iOS dono pe. Features: membership renewal reminder, diet plan PDF, workout videos, trainer se chat, aur attendance QR scan se. Payment Razorpay se, UPI must. Admin app alag se ya web dashboard, jo aap suggest karo. Budget ₹2.5 lakh tak hai, 30% advance de sakte hain. Launch 1 March ko karna hai branch opening ke saath. Logo aur photos hamare paas hain, text aap likh do. Baad me 6 mahine support bhi chahiye.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "gym chain (3 branches), Indore", "quote": "Indore me ek gym chain chalate hain, 3 branches" },
+          { "key": "users", "value": "members (+ admin, trainers)", "quote": "Members ke liye app chahiye" },
+          { "key": "app_platforms", "value": "Android + iOS", "quote": "Android aur iOS dono pe" },
+          { "key": "features", "value": "renewal reminders, diet PDF, workout videos", "quote": "membership renewal reminder, diet plan PDF, workout videos" },
+          { "key": "features", "value": "trainer chat", "quote": "trainer se chat" },
+          { "key": "features", "value": "QR attendance", "quote": "attendance QR scan se" },
+          { "key": "data_integrations", "value": "Razorpay with UPI", "quote": "Payment Razorpay se, UPI must" },
+          { "key": "budget", "value": "₹2,50,000 ceiling", "quote": "₹2.5 lakh tak" },
+          { "key": "payment_schedule", "value": "30% advance", "quote": "30% advance de sakte hain" },
+          { "key": "launch_date", "value": "1 March", "quote": "Launch 1 March ko" },
+          { "key": "images_owner", "value": "client", "quote": "Logo aur photos hamare paas hain" },
+          { "key": "copy_owner", "value": "freelancer", "quote": "text aap likh do" },
+          { "key": "maintenance", "value": "6 months support", "quote": "6 mahine support bhi chahiye" }
+        ],
+        "unclear": [
+          { "key": "platform", "quote": "Admin app alag se ya web dashboard, jo aap suggest karo" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-007",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "messy",
+      "text": "hello sir, Rohit bol raha hu, Meerut me sports shop hai hamari, website banwani hai jisme hamare products dikhe aur log whatsapp pe puch sake. amazon jaisa toh nahi chahiye, simple sa. pages home products about contact bas. photos hum khinch ke bhejenge. budget 12000 rupaye se jyada nahi. diwali se pehle chahiye tha but ab jab ho jaye. call karo 7890123456",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "sports shop, Meerut", "quote": "Meerut me sports shop hai hamari" },
+          { "key": "features", "value": "WhatsApp enquiry", "quote": "log whatsapp pe puch sake" },
+          { "key": "pages", "value": "Home, Products, About, Contact", "quote": "home products about contact bas" },
+          { "key": "images_owner", "value": "client", "quote": "photos hum khinch ke bhejenge" },
+          { "key": "budget", "value": "₹12,000 ceiling", "quote": "12000 rupaye se jyada nahi" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "simple sa" },
+          { "key": "launch_date", "quote": "ab jab ho jaye" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-008",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Wedding photographer hoon Chandigarh se, portfolio site chahiye Instagram jaisa feel, 20-25k budget, next month tak.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "wedding photographer, Chandigarh", "quote": "Wedding photographer hoon Chandigarh se" },
+          { "key": "design_refs", "value": "Instagram-like", "quote": "Instagram jaisa feel" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "20-25k budget" },
+          { "key": "launch_date", "quote": "next month tak" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-009",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Hamara NGO Varanasi me hai, Ganga ki safai aur bachchon ki padhai pe kaam karta hai. Website chahiye:\n- Pages: Home, Hamare Baare Me, Projects, Donate, Volunteer, Contact\n- Donate page pe Razorpay se payment\n- Volunteer form, jiska data Google Sheet me jaaye\n- Hindi aur English dono language me\n- Mobile pe sabse pehle sahi dikhe\nContent: text hum Hindi me denge, English translation aap karwa do. Photos bahut hain, logo bhi hai. Domain abhi lena hai, aap hi le lo hamare naam pe. Budget 20,000 rupaye. 26 January ko launch karna hai. 2 revision rounds theek hai. Blog abhi nahi chahiye.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "NGO, Varanasi", "quote": "Hamara NGO Varanasi me hai" },
+          { "key": "pages", "value": "Home, About, Projects, Donate, Volunteer, Contact", "quote": "Home, Hamare Baare Me, Projects, Donate, Volunteer, Contact" },
+          { "key": "features", "value": "donations via Razorpay", "quote": "Donate page pe Razorpay se payment" },
+          { "key": "features", "value": "volunteer form", "quote": "Volunteer form" },
+          { "key": "features", "value": "bilingual Hindi/English", "quote": "Hindi aur English dono language me" },
+          { "key": "forms_delivery", "value": "Google Sheet", "quote": "data Google Sheet me jaaye" },
+          { "key": "mobile", "value": "mobile-first", "quote": "Mobile pe sabse pehle sahi dikhe" },
+          { "key": "copy_owner", "value": "client (Hindi); freelancer translates", "quote": "text hum Hindi me denge, English translation aap karwa do" },
+          { "key": "images_owner", "value": "client", "quote": "Photos bahut hain, logo bhi hai" },
+          { "key": "domain_hosting", "value": "freelancer buys, in client's name", "quote": "Domain abhi lena hai, aap hi le lo hamare naam pe" },
+          { "key": "budget", "value": "₹20,000", "quote": "Budget 20,000 rupaye" },
+          { "key": "launch_date", "value": "26 January", "quote": "26 January ko launch" },
+          { "key": "revisions", "value": "2", "quote": "2 revision rounds" }
+        ],
+        "unclear": [],
+        "excluded": [
+          { "key": "features", "quote": "Blog abhi nahi chahiye" }
+        ]
+      }
+    },
+    {
+      "id": "hg-010",
+      "language": "hinglish",
+      "projectType": "content",
+      "style": "sparse",
+      "text": "Mere YouTube channel ke liye Hindi scripts chahiye, cooking wale, hafte me 3 video. Per script kitna loge? Jaldi start karna hai.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "cooking YouTube channel", "quote": "YouTube channel ke liye Hindi scripts" },
+          { "key": "content_deliverables", "value": "3 Hindi scripts per week", "quote": "hafte me 3 video" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "Jaldi start karna hai" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-011",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "messy",
+      "text": "Hi Priya ji, Anil here from Raipur. hamari CA firm ki website purani ho gayi hai, nayi chahiye modern type. services pages waghera, team page, contact. ho sake to client login bhi jahan wo documents upload kare. content purani site se utha lo. jaldi chahiye, 2 hafte me. budget approx 25k. mail karo anil.ca@example.com",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "CA firm (Raipur)", "quote": "hamari CA firm ki website" },
+          { "key": "pages", "value": "Team, Contact (+ services)", "quote": "team page, contact" },
+          { "key": "copy_owner", "value": "reuse existing site text", "quote": "content purani site se utha lo" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "modern type" },
+          { "key": "pages", "quote": "services pages waghera" },
+          { "key": "features", "quote": "ho sake to client login" },
+          { "key": "launch_date", "quote": "jaldi chahiye, 2 hafte me" },
+          { "key": "budget", "quote": "approx 25k" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hg-012",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Bakery ke liye ek page ki website chahiye Pune me, menu aur location bas, 5000 rupaye me ho jayega kya?",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "bakery, Pune", "quote": "Bakery ke liye ek page ki website chahiye Pune me" },
+          { "key": "pages", "value": "1 page (menu, location)", "quote": "ek page ki website" },
+          { "key": "budget", "value": "₹5,000 ceiling", "quote": "5000 rupaye" }
+        ],
+        "unclear": [],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hi-001",
+      "language": "hi",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "मुझे अपनी दुकान के लिए एक सस्ती और अच्छी वेबसाइट चाहिए, जल्दी बन जाए तो बढ़िया।",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "shop", "quote": "अपनी दुकान के लिए" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "सस्ती" },
+          { "key": "design_refs", "quote": "अच्छी वेबसाइट" },
+          { "key": "launch_date", "quote": "जल्दी बन जाए" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hi-002",
+      "language": "hi",
+      "projectType": "website",
+      "style": "rich",
+      "text": "नमस्ते,\nमैं रमेश गुप्ता, जयपुर में 'गुप्ता स्वीट्स' नाम से मिठाई की दुकान चलाता हूँ। हमें एक वेबसाइट चाहिए जिसमें ये पेज हों: होम, हमारे बारे में, मेन्यू, गैलरी, संपर्क। संपर्क पेज पर गूगल मैप और व्हाट्सएप बटन चाहिए। ऑनलाइन ऑर्डर अभी नहीं चाहिए। मिठाइयों की फोटो हमारे पास हैं। सारा टेक्स्ट हम खुद लिखेंगे और 20 दिसंबर तक भेज देंगे। डोमेन हमने पहले से खरीद रखा है। बजट ₹15,000 है, आधा पहले और आधा काम पूरा होने पर। होली से पहले लाइव होना चाहिए। डिज़ाइन सिंपल और साफ़ रखें।\nमेरा नंबर 98765 12345 है।",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "sweet shop, Jaipur", "quote": "जयपुर में 'गुप्ता स्वीट्स' नाम से मिठाई की दुकान" },
+          { "key": "pages", "value": "Home, About, Menu, Gallery, Contact", "quote": "होम, हमारे बारे में, मेन्यू, गैलरी, संपर्क" },
+          { "key": "features", "value": "Google Maps + WhatsApp button", "quote": "गूगल मैप और व्हाट्सएप बटन" },
+          { "key": "images_owner", "value": "client", "quote": "मिठाइयों की फोटो हमारे पास हैं" },
+          { "key": "copy_owner", "value": "client", "quote": "सारा टेक्स्ट हम खुद लिखेंगे" },
+          { "key": "content_deadline", "value": "20 December", "quote": "20 दिसंबर तक भेज देंगे" },
+          { "key": "domain_hosting", "value": "client owns domain", "quote": "डोमेन हमने पहले से खरीद रखा है" },
+          { "key": "budget", "value": "₹15,000", "quote": "बजट ₹15,000 है" },
+          { "key": "payment_schedule", "value": "50% advance, 50% on completion", "quote": "आधा पहले और आधा काम पूरा होने पर" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "होली से पहले" },
+          { "key": "design_refs", "quote": "सिंपल और साफ़" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "ऑनलाइन ऑर्डर अभी नहीं चाहिए" }
+        ]
+      }
+    },
+    {
+      "id": "hi-003",
+      "language": "hi",
+      "projectType": "website",
+      "style": "messy",
+      "text": "भाई साहब कोचिंग सेंटर की वेबसाइट बनवानी है कानपुर में, होम कोर्स फीस रिज़ल्ट संपर्क वगैरह पेज, फोटो हम भेज देंगे, एडमिशन फॉर्म ऑनलाइन भरा जाए और शायद ऑनलाइन फीस भी, बजट कुछ 10 हज़ार के आसपास, जल्दी चाहिए, कितने दिन लगेंगे",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "coaching centre, Kanpur", "quote": "कोचिंग सेंटर की वेबसाइट बनवानी है कानपुर में" },
+          { "key": "pages", "value": "Home, Courses, Fees, Results, Contact", "quote": "होम कोर्स फीस रिज़ल्ट संपर्क" },
+          { "key": "images_owner", "value": "client", "quote": "फोटो हम भेज देंगे" },
+          { "key": "features", "value": "online admission form", "quote": "एडमिशन फॉर्म ऑनलाइन भरा जाए" }
+        ],
+        "unclear": [
+          { "key": "pages", "quote": "संपर्क वगैरह पेज" },
+          { "key": "features", "quote": "शायद ऑनलाइन फीस भी" },
+          { "key": "budget", "quote": "कुछ 10 हज़ार के आसपास" },
+          { "key": "launch_date", "quote": "जल्दी चाहिए" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hi-004",
+      "language": "hi",
+      "projectType": "webapp",
+      "style": "rich",
+      "text": "हम लखनऊ में एक छोटा अस्पताल चलाते हैं (30 बेड)। हमें मरीज़ों के लिए ऑनलाइन अपॉइंटमेंट सिस्टम चाहिए। ज़रूरतें:\n- मरीज़ डॉक्टर और समय चुनकर अपॉइंटमेंट बुक करे\n- रिसेप्शन का एडमिन पैनल जहाँ सारी बुकिंग दिखें\n- बुकिंग होने पर मरीज़ को SMS जाए\n- डॉक्टर अपनी उपलब्धता खुद बदल सकें\nभुगतान अभी ऑनलाइन नहीं चाहिए, काउंटर पर ही होगा। बजट ₹80,000 तय है। 28 फ़रवरी तक चालू होना चाहिए। डिज़ाइन प्रोफेशनल लगे, कोई चमक-दमक नहीं। बाद में हर महीने सपोर्ट भी चाहिए, उसका अलग रेट बताएँ।",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "small hospital (30 beds), Lucknow", "quote": "लखनऊ में एक छोटा अस्पताल" },
+          { "key": "features", "value": "patient appointment booking", "quote": "मरीज़ डॉक्टर और समय चुनकर अपॉइंटमेंट बुक करे" },
+          { "key": "features", "value": "doctor availability management", "quote": "डॉक्टर अपनी उपलब्धता खुद बदल सकें" },
+          { "key": "users", "value": "patient, reception admin, doctor", "quote": "रिसेप्शन का एडमिन पैनल" },
+          { "key": "data_integrations", "value": "SMS", "quote": "मरीज़ को SMS जाए" },
+          { "key": "budget", "value": "₹80,000 fixed", "quote": "बजट ₹80,000 तय है" },
+          { "key": "launch_date", "value": "28 February", "quote": "28 फ़रवरी तक" },
+          { "key": "maintenance", "value": "monthly support (rate to quote)", "quote": "हर महीने सपोर्ट भी चाहिए" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "डिज़ाइन प्रोफेशनल लगे" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "भुगतान अभी ऑनलाइन नहीं चाहिए" }
+        ]
+      }
+    },
+    {
+      "id": "hi-005",
+      "language": "hi",
+      "projectType": "mobile",
+      "style": "sparse",
+      "text": "किराना दुकान के लिए एक ऐप चाहिए जिससे ग्राहक ऑर्डर कर सकें, सिर्फ़ एंड्रॉयड, बजट कम है।",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "kirana store", "quote": "किराना दुकान के लिए" },
+          { "key": "features", "value": "customer ordering", "quote": "ग्राहक ऑर्डर कर सकें" },
+          { "key": "app_platforms", "value": "Android only", "quote": "सिर्फ़ एंड्रॉयड" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "बजट कम है" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "hi-006",
+      "language": "hi",
+      "projectType": "website",
+      "style": "messy",
+      "text": "नमस्ते जी स्कूल की वेबसाइट चाहिए भोपाल में प्राइवेट स्कूल है कक्षा 1 से 12 तक, पुरानी साइट है पर बहुत खराब है नई चाहिए मॉडर्न टाइप, एडमिशन फॉर्म, नोटिस बोर्ड, गैलरी, फीस की जानकारी वगैरह, टेक्स्ट पुरानी साइट से ले लो, नया सेशन अप्रैल से है उससे पहले हो जाए, बजट अभी तय नहीं आप बताओ",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "private school (classes 1-12), Bhopal", "quote": "भोपाल में प्राइवेट स्कूल है" },
+          { "key": "features", "value": "admission form", "quote": "एडमिशन फॉर्म" },
+          { "key": "features", "value": "notice board", "quote": "नोटिस बोर्ड" },
+          { "key": "copy_owner", "value": "reuse old site text", "quote": "टेक्स्ट पुरानी साइट से ले लो" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "मॉडर्न टाइप" },
+          { "key": "pages", "quote": "फीस की जानकारी वगैरह" },
+          { "key": "launch_date", "quote": "नया सेशन अप्रैल से है उससे पहले हो जाए" },
+          { "key": "budget", "quote": "बजट अभी तय नहीं" }
+        ],
+        "excluded": []
+      }
+    }
+  ]
+}
