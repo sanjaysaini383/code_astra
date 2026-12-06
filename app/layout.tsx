@@ -8,35 +8,32 @@ export const metadata: Metadata = {
     "Paste a client's project request. Get a draft brief with every point marked Confirmed, Unclear or Missing, quoting the client's own words, plus the questions to ask before you quote.",
 };
 
+const NAV = "text-muted hover:text-ink no-underline py-1 border-b border-transparent hover:border-ink";
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body className="min-h-screen flex flex-col">
         <header className="no-print border-b border-line bg-white">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 h-12 flex items-center justify-between gap-6">
-            <Link href="/" className="font-bold text-ink no-underline tracking-tight">
+            <Link href="/" className="font-bold text-ink no-underline tracking-tight hover:text-ink">
               BriefReady
             </Link>
             <nav className="flex items-center gap-5 text-sm">
-              <Link href="/how-it-works" className="text-muted hover:text-ink no-underline">
+              <Link href="/how-it-works" className={NAV}>
                 How it works
               </Link>
-              <Link href="/trust" className="text-muted hover:text-ink no-underline">
+              <Link href="/trust" className={NAV}>
                 Trust
               </Link>
-              <a
-                href="https://github.com/sanjaysaini383/code_astra"
-                target="_blank"
-                rel="noreferrer"
-                className="text-muted hover:text-ink no-underline"
-              >
+              <a href="https://github.com/sanjaysaini383/code_astra" target="_blank" rel="noreferrer" className={NAV}>
                 Source
               </a>
             </nav>
           </div>
         </header>
         <main className="flex-1">{children}</main>
-        <footer className="no-print border-t border-line mt-10">
+        <footer className="no-print border-t border-line mt-10 bg-white">
           <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-4 text-xs text-muted flex flex-wrap gap-x-6 gap-y-1">
             <span>AI-assisted draft: check before you send.</span>
             <span>Nothing in a brief is assumed; unstated points stay &ldquo;To be confirmed&rdquo;.</span>

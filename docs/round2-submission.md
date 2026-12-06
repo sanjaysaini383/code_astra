@@ -11,7 +11,7 @@
 1. Paste-and-review loop: paste a request (English, Hindi, Hinglish), pick a project type, get every point labelled Confirmed, Unclear or Missing with the client's exact quote, the reason for the label and what the decision blocks (quote, start, launch).
 2. Request pane with span highlights linked to the point cards; click a highlight to find its point.
 3. Code-only extraction that works with no model key: money (15k, 1.5L, ₹25,000 fixed, ranges, ceilings), dates (absolute with year inference, relative, Hinglish, festivals, start-date and content-deadline context), URLs, page lists, named and hedged features, exclusions ("no blog", "login nahi chahiye", Devanagari), responsibilities for text and images, business and city, platform, users and roles, integrations, app platforms, brand and content deliverables, legal pages, revisions, payment terms, maintenance, mobile expectations, and a 98-term lexicon of vague words.
-4. Optional model stage (Gemini 2.5 Flash, or any OpenAI-compatible endpoint) behind a provider adapter with a JSON schema, temperature 0, timeout and one retry. The model only proposes candidates.
+4. Optional model stage (Gemini 3.5 Flash Lite, or any OpenAI-compatible endpoint) behind a provider adapter with a JSON schema, temperature 0, timeout and one retry. The model only proposes candidates.
 5. Two gates on every candidate: provenance (the quote must resolve in the request: exact, normalised or fuzzy at 85 percent or better; the quote is replaced with the real substring) and specificity (currency and no hedge for budgets, absolute non-start dates for launch, a negation for exclusions, vague-only values downgraded). Drops and downgrades are logged and visible in the UI.
 6. PII masking before the model call (emails, phone numbers, greeted and signed names) with an offset table that restores every span to the original text.
 7. Decision Map of 23 decisions in 6 groups, filtered by project type; anything untouched is listed as Missing.
@@ -22,7 +22,7 @@
 12. "How it works" page (six stages, the three labels, the Decision Map) and "Trust" page (evaluation results from `eval/results.json`).
 13. API: `POST /api/review` (Zod-validated, size cap, per-IP rate limit, code-only fallback when the model fails) and `GET /api/health`.
 14. Evaluation: a 40-request hand-labelled set (22 English, 12 Hinglish, 6 Hindi; 5 project types; 308 labelled points) and a harness that measures invented-fact rate, quote hallucination rate, recall, label accuracy and exclusions caught for code-only, engine-with-model and a naive one-shot baseline.
-15. 48 unit tests (masking, span resolution, parsers, gates, full review, edits, Hinglish and Hindi).
+15. 53 unit tests (masking, span resolution, parsers, gates, merge and re-filing rules, full review, edits, Hinglish and Hindi).
 
 ## Technology and implementation details
 
@@ -35,15 +35,25 @@
 - **Safety and limits:** request cap 6,000 characters; 20 requests per minute per IP; model timeout 20 s with one retry; if the model fails the review is still returned in code-only mode with a visible banner.
 - **Evaluation:** `scripts/eval.ts` runs the set and writes `eval/results.json`, which the Trust page renders at build time.
 
-Code-only results on the 40-request set: invented-fact rate 0.6 percent (one disputed label), quote hallucination 0 percent, recall of stated decisions 81 percent, label accuracy 84 percent, exclusions caught 100 percent, 8 ms per request.
+Results on the 40-request set, run on 6 Dec 2026 with Gemini 3.5 Flash Lite:
+
+| Measure | Naive one-shot prompt | Engine, code-only | Engine + Gemini |
+| --- | --- | --- | --- |
+| Invented-fact rate | 28.9% | 0.6% | 1.9% |
+| Quote hallucination rate | 43.4% | 0% | 0% |
+| Recall of stated decisions | 99.0% | 82.6% | 93.0% |
+| Label accuracy | 76.6% | 84.7% | 94.2% |
+| Exclusions caught | 0 of 10 | 10 of 10 | 10 of 10 |
+
+The naive prompt finds almost everything but marks 81 unsettled decisions as Confirmed. With the engine, every quote is real and the model lifts recall from 83 to 93 percent. The four invented points with the model on are real client statements under a neighbouring decision or missing from the labels, not made-up values.
 
 ## Changes from the original plan
 
 1. **The evaluation set is fictional, not the real requests from the Round 1 study.** The 15 public requests were used as patterns only; 40 original requests were written and labelled instead, so the set can be published with the code without quoting anyone.
 2. **Fuzzy matching uses token windows rather than a full edit-distance scan.** The plan described character-level matching; token windows with Levenshtein similarity on the window are faster and give the same acceptance behaviour at 0.85.
 3. **Review and brief share one screen.** The plan had a separate brief screen; keeping the request, the points, the brief and the questions on one page made edits recompute live and removed a navigation step.
-4. **The code extractor grew beyond the plan** (users and roles, integrations, app platforms, brand and content deliverables, legal pages, content deadlines) because recall in code-only mode was the weakest number in the first evaluation run (53 percent before, 81 percent after).
-5. **Model and baseline evaluation columns are produced only when a key is configured.** The code-only column is always present so the Trust page is never empty.
+4. **The code extractor grew beyond the plan** (users and roles, integrations, app platforms, brand and content deliverables, legal pages, content deadlines) because recall in code-only mode was the weakest number in the first evaluation run (53 percent before, 83 percent after).
+5. **The default model is Gemini 3.5 Flash Lite, not Gemini 2.5 Flash.** Gemini 2.5 Flash is no longer offered to new API keys, and Gemini 3.5 Flash was too slow for the 20-second timeout on the free tier. The provider adapter made this a one-line change. The evaluation harness now waits for the rate-limit window instead of failing, so all three columns run on a free key.
 6. **Survey and user tests:** see the report for the status at submission time; results are reported there and in the README rather than invented.
 
 ## Three major improvements for Round 3

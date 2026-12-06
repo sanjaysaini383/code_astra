@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { GROUPS, TBC, renderBriefMarkdown } from "@/lib/engine/review";
 import type { Brief, BriefField } from "@/lib/engine/types";
-import { Button, Panel, Tag, copyText } from "./ui";
+import { Button, Check, CopyButton, Panel, Tag } from "./ui";
 
 export type Overrides = Record<string, string>;
 
@@ -25,13 +25,14 @@ export function BriefEditor({
   overrides,
   onOverride,
   onHoverPoint,
+  style,
 }: {
   brief: Brief;
   overrides: Overrides;
   onOverride: (key: string, value: string) => void;
   onHoverPoint: (id: string | null) => void;
+  style?: React.CSSProperties;
 }) {
-  const [copied, setCopied] = useState(false);
   const merged = applyOverrides(brief, overrides);
   const markdown = renderBriefMarkdown(merged, GROUPS);
 
@@ -39,28 +40,24 @@ export function BriefEditor({
     <Panel
       title="Draft brief"
       printable
+      sheet
+      className="enter"
+      style={style}
       aside={
         <>
-          <Button
-            onClick={async () => {
-              setCopied(await copyText(markdown));
-              setTimeout(() => setCopied(false), 1500);
-            }}
-          >
-            {copied ? "Copied" : "Copy as Markdown"}
-          </Button>
+          <CopyButton text={markdown} label="Copy as Markdown" />
           <Button onClick={() => window.print()}>Print</Button>
         </>
       }
     >
-      <p className="text-sm leading-6">{merged.summary}</p>
+      <p className="text-[15px] leading-7">{merged.summary}</p>
       {GROUPS.map((g) => {
         const fields = merged.fields.filter((f) => f.group === g.id);
         if (!fields.length) return null;
         return (
-          <div key={g.id} className="mt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted border-b border-line pb-1">{g.label}</h3>
-            <dl className="mt-1">
+          <div key={g.id} className="mt-6">
+            <SheetHeading>{g.label}</SheetHeading>
+            <dl>
               {fields.map((f) => (
                 <FieldRow key={f.key} field={f} original={brief.fields.find((x) => x.key === f.key)!} override={overrides[f.key] ?? ""} onOverride={onOverride} onHoverPoint={onHoverPoint} />
               ))}
@@ -69,31 +66,44 @@ export function BriefEditor({
         );
       })}
       {merged.excluded.length ? (
-        <div className="mt-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted border-b border-line pb-1">Excluded by the client</h3>
-          <ul className="mt-1 text-sm">
+        <div className="mt-6">
+          <SheetHeading>Excluded by the client</SheetHeading>
+          <ul className="text-sm">
             {merged.excluded.map((x) => (
-              <li key={x.pointId} className="py-0.5" onMouseEnter={() => onHoverPoint(x.pointId)} onMouseLeave={() => onHoverPoint(null)}>
+              <li key={x.pointId} className="py-1.5 border-b border-line last:border-0" onMouseEnter={() => onHoverPoint(x.pointId)} onMouseLeave={() => onHoverPoint(null)}>
                 {x.label} <span className="text-muted">(&ldquo;{x.quote}&rdquo;)</span>
               </li>
             ))}
           </ul>
         </div>
       ) : null}
-      <div className="mt-4">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted border-b border-line pb-1">Deliverables checklist</h3>
-        <ul className="mt-1 text-sm">
+      <div className="mt-6">
+        <SheetHeading>Deliverables checklist</SheetHeading>
+        <ul className="text-sm">
           {merged.checklist.map((c) => (
-            <li key={c.id} className="py-0.5 flex items-start gap-2" onMouseEnter={() => onHoverPoint(c.pointId)} onMouseLeave={() => onHoverPoint(null)}>
-              <span className={`mt-1 inline-block w-3 h-3 border rounded-sm ${c.status === "confirmed" ? "bg-ok border-ok" : "border-ink"}`} aria-hidden />
+            <li key={c.id} className="py-1.5 flex items-start gap-2.5 border-b border-line last:border-0" onMouseEnter={() => onHoverPoint(c.pointId)} onMouseLeave={() => onHoverPoint(null)}>
+              <span
+                className={`mt-[3px] inline-flex w-[15px] h-[15px] shrink-0 items-center justify-center border rounded-[4px] ${
+                  c.status === "confirmed" ? "bg-ink border-ink text-white" : "border-line-strong bg-white"
+                }`}
+                aria-hidden
+              >
+                {c.status === "confirmed" ? <Check /> : null}
+              </span>
               <span className={c.status === "tbc" ? "text-muted" : ""}>{c.text}</span>
             </li>
           ))}
         </ul>
       </div>
-      <p className="mt-4 text-xs text-muted">Fields marked &ldquo;{TBC}&rdquo; were not stated by the client. Type an answer only once the client has given it.</p>
+      <p className="mt-6 pt-3 border-t border-line text-xs text-muted">
+        Fields marked &ldquo;{TBC}&rdquo; were not stated by the client. Type an answer only once the client has given it.
+      </p>
     </Panel>
   );
+}
+
+function SheetHeading({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted border-b border-ink pb-1.5 mb-1">{children}</h3>;
 }
 
 function FieldRow({
@@ -113,7 +123,7 @@ function FieldRow({
   const userSet = !!override.trim();
   return (
     <div
-      className="grid grid-cols-[minmax(140px,38%)_1fr] gap-x-3 py-1.5 border-b border-line/60 last:border-0 text-sm"
+      className="grid grid-cols-[minmax(140px,36%)_1fr] gap-x-4 py-2 border-b border-line last:border-0 text-sm"
       onMouseEnter={() => onHoverPoint(f.pointId)}
       onMouseLeave={() => onHoverPoint(null)}
     >
@@ -128,10 +138,10 @@ function FieldRow({
               onBlur={() => setEditing(false)}
               onKeyDown={(e) => e.key === "Enter" && setEditing(false)}
               placeholder="client's answer"
-              className="w-full h-7 border border-line rounded-sm px-2 text-sm"
+              className="w-full h-7 border border-accent rounded-sm px-2 text-sm bg-white"
             />
           ) : (
-            <button type="button" className="text-left w-full group" onClick={() => setEditing(true)} title="Click to enter the client's answer">
+            <button type="button" className="text-left w-full group rounded-sm" onClick={() => setEditing(true)} title="Click to enter the client's answer">
               {userSet ? (
                 <>
                   <span>{override}</span> <Tag label="user">entered by you</Tag>
@@ -139,7 +149,7 @@ function FieldRow({
               ) : (
                 <span className="text-muted">
                   {TBC}
-                  <span className="no-print text-primary opacity-0 group-hover:opacity-100 ml-2 text-xs">edit</span>
+                  <span className="no-print text-accent-strong opacity-0 group-hover:opacity-100 ml-2 text-xs">edit</span>
                 </span>
               )}
               {original.note ? <span className="block text-xs text-muted">{original.note}</span> : null}

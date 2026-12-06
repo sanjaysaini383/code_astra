@@ -1,102 +1,268 @@
 @import "tailwindcss";
 
-/* BriefReady palette: ink, paper, slate structure, sage for Confirmed only, cobalt primary. No warm colours. */
+/*
+ * BriefReady design tokens: warm editorial paper, espresso ink, three semantic status colours
+ * (sage Confirmed, amber Unclear, taupe Missing) and a terracotta accent for focus and
+ * cross-highlighting. No blue, no gradients, no glow. Hairline borders, 4 to 6px radii.
+ */
 :root {
-  --ink: #111827;
-  --muted: #475569;
-  --line: #cbd5e1;
-  --paper: #f9fafb;
+  --ink: #18181b;
+  --ink-hover: #27272a;
+  --muted: #57534e;
+  --faint: #a8a29e;
+  --line: #e4e2dd;
+  --line-strong: #c9c5bd;
+  --paper: #faf9f6;
+  --stone: #f4f2ed;
   --white: #ffffff;
+
   --ok: #166534;
   --ok-bg: #f0fdf4;
-  --primary: #1e3a8a;
-  --primary-bg: #eff6ff;
-  --unclear: #475569;
-  --unclear-bg: #f1f5f9;
+  --ok-tint: #dcfce7;
+  --ok-line: #bbf7d0;
+
+  --unclear: #92400e;
+  --unclear-bg: #fffbeb;
+  --unclear-tint: #fef3c7;
+  --unclear-line: #fde68a;
+
+  --missing: #57534e;
+  --missing-bg: #f5f5f4;
+  --missing-line: #e7e5e4;
+
+  --accent: #b45309;
+  --accent-strong: #9a3412;
+  --accent-bg: #fff7ed;
+  --accent-line: #fed7aa;
+
+  --primary: var(--ink);
+  --primary-hover: var(--ink-hover);
+  --primary-bg: var(--stone);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-sheet: 0 1px 2px rgba(24, 24, 27, 0.04), 0 12px 32px -20px rgba(24, 24, 27, 0.14);
 }
 
 @theme inline {
   --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-paper: var(--paper);
+  --color-stone: var(--stone);
   --color-ok: var(--ok);
   --color-ok-bg: var(--ok-bg);
-  --color-primary: var(--primary);
-  --color-primary-bg: var(--primary-bg);
+  --color-ok-tint: var(--ok-tint);
+  --color-ok-line: var(--ok-line);
   --color-unclear: var(--unclear);
   --color-unclear-bg: var(--unclear-bg);
+  --color-unclear-tint: var(--unclear-tint);
+  --color-unclear-line: var(--unclear-line);
+  --color-missing: var(--missing);
+  --color-missing-bg: var(--missing-bg);
+  --color-missing-line: var(--missing-line);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-bg: var(--accent-bg);
+  --color-accent-line: var(--accent-line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-bg: var(--primary-bg);
   --font-sans: "Inter", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: Consolas, "Cascadia Mono", "SF Mono", Menlo, monospace;
-  --radius-sm: 2px;
-  --radius-md: 3px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --ease-editorial: var(--ease);
+  --shadow-sheet: var(--shadow-sheet);
 }
 
-html {
-  color-scheme: light;
+@layer base {
+  html {
+    color-scheme: light;
+    background: var(--paper);
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  a {
+    color: var(--accent-strong);
+    text-underline-offset: 2px;
+  }
+
+  textarea,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  ::selection {
+    background: var(--unclear-tint);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
 }
 
-body {
-  background: var(--white);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1,
-h2,
-h3,
-h4 {
-  color: var(--ink);
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-a {
-  color: var(--primary);
-}
-
-textarea,
+/* Shared transitions: fast, one easing curve everywhere. */
+button,
+a,
+select,
 input,
-select {
-  font: inherit;
-  color: inherit;
+textarea,
+mark,
+[data-card] {
+  transition:
+    border-color 180ms var(--ease),
+    background-color 180ms var(--ease),
+    color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    opacity 180ms var(--ease),
+    transform 120ms var(--ease);
 }
 
-button {
-  font: inherit;
+/* Entrance, exit and attention. */
+@keyframes br-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes br-leave {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes br-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes br-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(180, 83, 9, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgba(180, 83, 9, 0);
+  }
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
+.enter {
+  animation: br-enter 220ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.leave {
+  animation: br-leave 180ms var(--ease) forwards;
+  pointer-events: none;
+}
+.pop {
+  animation: br-pop 200ms var(--ease) both;
+}
+.card-active {
+  border-color: var(--accent) !important;
+  animation: br-ring 600ms var(--ease) 1;
 }
 
 /* Highlights inside the request pane */
-.hl-confirmed {
-  background: var(--ok-bg);
-  box-shadow: inset 0 -2px 0 var(--ok);
+mark.hl {
+  background: transparent;
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 1px 2px;
+  margin: -1px -2px;
   cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hl-confirmed {
+  background: var(--ok-tint);
+  box-shadow: inset 0 -2px 0 var(--ok);
 }
 .hl-unclear {
-  background: var(--unclear-bg);
+  background: var(--unclear-tint);
   box-shadow: inset 0 -2px 0 var(--unclear);
-  cursor: pointer;
 }
-.hl-active {
-  outline: 2px solid var(--primary);
+mark.hl:hover {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+mark.hl-active {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  animation: br-ring 600ms var(--ease) 1;
 }
 
-/* Print: only the brief */
+/* Tabular figures for anything counted. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: only the brief, black on white. */
 @media print {
   @page {
     size: A4;
     margin: 16mm;
   }
+  html,
+  body {
+    background: #fff !important;
+  }
+  * {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
   body {
     font-size: 11pt;
+    color: #000;
   }
   .no-print {
     display: none !important;
@@ -106,5 +272,6 @@ button {
     width: 100% !important;
     border: 0 !important;
     padding: 0 !important;
+    background: #fff !important;
   }
 }

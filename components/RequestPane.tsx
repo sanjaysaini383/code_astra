@@ -31,13 +31,18 @@ export function RequestPane({
   points,
   activeId,
   onSelect,
+  onHover,
   meta,
+  style,
 }: {
   text: string;
   points: Point[];
+  /** The point to highlight: a clicked card or phrase, or one being hovered. */
   activeId: string | null;
   onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
   meta: { language: string; maskedEntities: number; mode: string; model: string | null; modelError?: string | null };
+  style?: React.CSSProperties;
 }) {
   const segments = useMemo(() => buildSegments(text, points), [text, points]);
   const lang = meta.language === "hi" ? "Hindi" : meta.language === "hinglish" ? "Hinglish" : "English";
@@ -46,21 +51,24 @@ export function RequestPane({
     <Panel
       title="The request"
       aside={
-        <span className="text-xs text-muted">
+        <span className="text-xs text-muted tnum">
           {lang}
           {meta.maskedEntities ? ` · ${meta.maskedEntities} personal detail${meta.maskedEntities > 1 ? "s" : ""} masked before the model` : ""}
         </span>
       }
-      className="no-print"
+      className="no-print enter"
+      style={style}
     >
       <p className="whitespace-pre-wrap leading-7 text-[15px]">
         {segments.map((s, i) =>
           s.point ? (
             <mark
               key={i}
-              className={`${s.point.label === "confirmed" ? "hl-confirmed" : "hl-unclear"} ${activeId === s.point.id ? "hl-active" : ""} text-ink rounded-sm px-px`}
+              className={`hl ${s.point.label === "confirmed" ? "hl-confirmed" : "hl-unclear"} ${activeId === s.point.id ? "hl-active" : ""}`}
               title={`${s.point.label === "confirmed" ? "Confirmed" : "Unclear"}: ${s.point.title}`}
               onClick={() => onSelect(activeId === s.point!.id ? null : s.point!.id)}
+              onMouseEnter={() => onHover(s.point!.id)}
+              onMouseLeave={() => onHover(null)}
             >
               {s.text}
             </mark>
@@ -69,10 +77,14 @@ export function RequestPane({
           ),
         )}
       </p>
-      <p className="mt-3 text-xs text-muted">
-        <span className="inline-block w-3 h-3 align-[-2px] mr-1 bg-ok-bg border-b-2 border-ok" /> Confirmed&nbsp;&nbsp;
-        <span className="inline-block w-3 h-3 align-[-2px] mr-1 bg-unclear-bg border-b-2 border-unclear" /> Unclear&nbsp;&nbsp; Click a highlight to find
-        its point.
+      <p className="mt-4 pt-3 border-t border-line text-xs text-muted flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 bg-ok-tint border-b-2 border-ok" /> Confirmed
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block w-3 h-3 bg-unclear-tint border-b-2 border-unclear" /> Unclear
+        </span>
+        <span>Hover or click a highlight to find its point.</span>
       </p>
     </Panel>
   );

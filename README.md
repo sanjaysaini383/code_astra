@@ -26,7 +26,7 @@ Built solo by team **skrangers** (Sanjay Kumar Saini, IIT Kharagpur) for **CodeA
 | --- | --- | --- |
 | 1. Mask | Emails, phone numbers and greeted or signed names become `[EMAIL_1]`, `[PHONE_1]`, `[NAME_1]` tokens before any model sees the text. An offset table restores spans to the original. | `lib/engine/mask.ts` |
 | 2. Code extraction | Rule-based parsers read money (15k, 1.5L, ₹25,000 fixed, ranges), dates (absolute with year inference, relative, Hinglish, festivals, start-date context, content-deadline context), URLs, page lists, named and hedged features, exclusions, responsibilities, business, platform, users, integrations, app platforms, brand and content deliverables, legal pages, revisions, payment terms, maintenance, mobile. A lexicon of 98 vague terms (EN, Hinglish, Devanagari) marks taste, speed, cost and quantity words. | `lib/engine/parse.ts`, `codeExtract.ts`, `lexicon.ts`, `lib/data/*.json` |
-| 3. Model candidates | Optional. Gemini Flash (or any OpenAI-compatible endpoint) proposes further points as JSON with verbatim quotes, at temperature 0, behind a provider adapter. It can neither write the brief nor label anything Missing. | `lib/model/` |
+| 3. Model candidates | Optional. Gemini 3.5 Flash Lite (or any OpenAI-compatible endpoint) proposes further points as JSON with verbatim quotes, at temperature 0, behind a provider adapter. It can neither write the brief nor label anything Missing. | `lib/model/` |
 | 4. Gates | Gate 1: the quote must resolve in the request (exact, then normalised with an index map, then fuzzy token windows at Levenshtein similarity ≥ 0.85); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific (currency and no hedge for budgets, absolute non-start date for launch, a negation for exclusions, no vague-only values). Failures are downgraded or dropped and logged. | `lib/engine/gates.ts`, `span.ts` |
 | 5. Decision Map diff | 23 decisions in 6 groups, filtered by project type. Anything untouched is Missing. Each Unclear or Missing decision becomes one ranked question. | `lib/engine/missing.ts`, `questions.ts`, `lib/data/decision-map.json` |
 | 6. Assemble | Brief, summary, checklist and Markdown are built in code from Confirmed points only. | `lib/engine/assemble.ts` |
@@ -35,17 +35,23 @@ The engine (`lib/engine/review.ts`) is pure TypeScript with no I/O. The same cod
 
 ## Measured
 
-Run `npm run eval`. Results land in `eval/results.json` and are shown on the `/trust` page. Code-only engine on the 40-request hand-labelled set (22 English, 12 Hinglish, 6 Hindi; 26 website, 6 web app, 4 mobile, 2 brand, 2 content; 308 labelled points):
+Run `npm run eval`. Results land in `eval/results.json` and are shown on the `/trust` page. The set has 40 hand-labelled requests (22 English, 12 Hinglish, 6 Hindi; 26 website, 6 web app, 4 mobile, 2 brand, 2 content; 308 labelled points). Run on 6 Dec 2026 with `gemini-3.5-flash-lite`:
 
-| Measure | Code-only engine |
-| --- | --- |
-| Invented-fact rate (Confirmed points the client never settled) | 0.6% (1 of 173, a disputed label) |
-| Quote hallucination rate | 0.0% |
-| Recall of stated decisions | 81.1% |
-| Label accuracy | 83.6% |
-| Exclusions caught | 100% (10 of 10) |
+| Measure | Naive one-shot prompt | Engine, code-only | Engine + Gemini candidates |
+| --- | --- | --- | --- |
+| Invented-fact rate (Confirmed points the client never settled) | 28.9% (81 of 280) | 0.6% (1 of 181) | 1.9% (4 of 216) |
+| Quote hallucination rate (quotes not in the request) | 43.4% (296 of 682) | 0.0% (0 of 294) | 0.0% (0 of 356) |
+| Recall of stated decisions | 99.0% | 82.6% | 93.0% |
+| Label accuracy | 76.6% | 84.7% | 94.2% |
+| Exclusions caught | 0% (0 of 10) | 100% (10 of 10) | 100% (10 of 10) |
+| Time per request | 3.4 s | 15 ms | 2.4 s |
 
-The engine was tuned against this set after the labels were written, so these are in-sample numbers. The model conditions (engine + Gemini candidates, and a naive one-shot baseline) run when a key is configured; the baseline exists to show what the gates change.
+How to read it:
+
+- The naive prompt asks the model to write the brief directly and takes its output as-is. It finds almost everything, but marks 81 unsettled decisions as Confirmed and gives quotes that are empty or not in the request more than two fifths of the time. It was not asked for exclusions as a separate field, so its 0% there reflects the prompt more than the model.
+- The gates keep quote hallucination at zero with the model on, and the model lifts recall from 83% to 93% and label accuracy from 85% to 94%.
+- None of the four invented points with the model on is a made-up value. One is the disputed contact-form label that code-only also has. One is a forms-delivery email the client did write ("mail karo anil.ca@example.com") that the labeller did not list. Two are real quoted statements filed under a neighbouring decision: "menu aur location" as features rather than pages, and "classes 1 to 12" as pages. Earlier runs also re-filed the code extractor's words under a second decision and let a masked placeholder through as a value; both are now caught (a model point that repeats the code's words under another decision is dropped, and tokens in values are restored to the client's words).
+- The engine was tuned against this set after the labels were written, so all engine numbers are in-sample. The model is not fully deterministic at temperature 0, so a re-run can move the model columns by a point or two.
 
 ## Run it
 
@@ -59,7 +65,7 @@ Other scripts:
 
 ```bash
 npm run typecheck   # tsc
-npm test            # 48 unit tests (vitest)
+npm test            # 53 unit tests (vitest)
 npm run smoke -- cafe | gym | salon | brief   # print one review to the console
 npm run eval        # evaluation harness -> eval/results.json
 npm run build       # production build
@@ -70,7 +76,7 @@ Environment variables (all optional; without a key the app runs in code-only mod
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `MODEL_PROVIDER` | `gemini` if `GEMINI_API_KEY` is set, else `none` | `gemini`, `openai` or `none` |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini via `@google/genai` |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Gemini via `@google/genai` |
 | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` | `https://api.openai.com/v1`, `gpt-4o-mini` | Any OpenAI-compatible endpoint |
 | `MAX_REQUEST_CHARS` | `6000` | Request size cap |
 | `RATE_LIMIT_PER_MINUTE` | `20` | Per-IP limit on `/api/review` |
@@ -98,12 +104,12 @@ docs/                Round 1 plan and Round 2 report (PDF)
 | --- | --- |
 | F1 Paste and review with Confirmed / Unclear / Missing labels and quotes | Shipped |
 | F2 Code-only extraction that works with no key | Shipped, broader than planned (users, integrations, deliverables, legal pages, content deadlines) |
-| F3 Model stage behind a provider adapter with JSON schema | Shipped (Gemini + OpenAI-compatible); not exercised on the eval set without a key |
+| F3 Model stage behind a provider adapter with JSON schema | Shipped (Gemini + OpenAI-compatible); measured on the eval set with `gemini-3.5-flash-lite` |
 | F4 Provenance and specificity gates with a gate log | Shipped |
 | F5 Decision Map diff and ranked questions, 7-cap, three channels | Shipped |
 | F6 Brief editor with "To be confirmed", checklist, copy and print | Shipped |
 | F7 PII masking with span restore | Shipped |
-| F8 Evaluation set (40) and harness, Trust page | Shipped; baseline comparison runs only with a key |
+| F8 Evaluation set (40) and harness, Trust page | Shipped, with baseline, code-only and engine + model columns |
 | Survey and 5 user tests | See the Round 2 report for status |
 
 Changes from the plan are listed in the Round 2 report: the request study was turned into a fictional labelled set rather than reusing real texts; the fuzzy matcher uses token windows rather than a full edit-distance scan; the UI merges the "review" and "brief" screens into one page so edits recompute live.

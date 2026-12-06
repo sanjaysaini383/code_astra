@@ -17,7 +17,7 @@ const STAGES = [
   {
     n: 3,
     title: "Ask the model for candidates",
-    text: "When a key is configured, Gemini Flash proposes further points as JSON, each with a verbatim quote. It cannot write the brief and it cannot label anything Missing. Its output is a proposal, not a result.",
+    text: "When a key is configured, Gemini 3.5 Flash Lite proposes further points as JSON, each with a verbatim quote. It cannot write the brief and it cannot label anything Missing. Its output is a proposal, not a result.",
   },
   {
     n: 4,
@@ -38,43 +38,46 @@ const STAGES = [
 
 export default function HowItWorks() {
   return (
-    <div className="mx-auto max-w-[860px] px-4 sm:px-6 py-10">
-      <h1 className="text-3xl font-bold tracking-tight">How it works</h1>
-      <p className="mt-2 text-muted">
-        BriefReady is a six-stage pipeline. The language model is one stage of six and never has the last word; the labels are decided by code
-        that can show its evidence.
-      </p>
+    <div className="mx-auto max-w-[860px] px-4 sm:px-6 pt-14 pb-10">
+      <div className="enter">
+        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Six stages</p>
+        <h1 className="mt-2 text-[34px] sm:text-[40px] font-bold tracking-tight leading-[1.1]">How it works</h1>
+        <p className="mt-3 text-muted text-[16px] leading-7 max-w-[620px]">
+          BriefReady is a six-stage pipeline. The language model is one stage of six and never has the last word; the labels are decided by code that
+          can show its evidence.
+        </p>
+      </div>
 
-      <ol className="mt-8 flex flex-col gap-4">
-        {STAGES.map((s) => (
-          <li key={s.n} className="grid grid-cols-[2.5rem_1fr] gap-3 border-t border-line pt-3">
-            <span className="inline-flex w-8 h-8 items-center justify-center bg-ink text-white font-bold rounded-sm">{s.n}</span>
+      <ol className="mt-10 border-t border-ink">
+        {STAGES.map((s, i) => (
+          <li key={s.n} className="enter grid grid-cols-[3rem_1fr] gap-4 border-b border-line py-5" style={{ "--i": i + 1 } as React.CSSProperties}>
+            <span className="inline-flex w-9 h-9 items-center justify-center bg-ink text-white font-bold rounded-sm tnum">{s.n}</span>
             <div>
-              <h2 className="font-bold">{s.title}</h2>
-              <p className="text-sm text-muted mt-1">{s.text}</p>
+              <h2 className="font-bold text-[17px]">{s.title}</h2>
+              <p className="text-sm text-muted mt-1.5 leading-6">{s.text}</p>
             </div>
           </li>
         ))}
       </ol>
 
-      <h2 className="mt-10 text-xl font-bold">The three labels</h2>
+      <h2 className="mt-12 text-xl font-bold">The three labels</h2>
       <dl className="mt-3 grid gap-3 sm:grid-cols-3 text-sm">
-        <div className="border border-ok bg-ok-bg rounded-md p-3">
+        <div className="border border-ok-line bg-ok-bg rounded-md p-4">
           <dt className="font-bold text-ok">Confirmed</dt>
-          <dd className="mt-1 text-ink">The client stated it with a specific value, and the quote is in the request. Only these build the brief.</dd>
+          <dd className="mt-1 text-ink leading-6">The client stated it with a specific value, and the quote is in the request. Only these build the brief.</dd>
         </div>
-        <div className="border border-unclear bg-unclear-bg rounded-md p-3">
+        <div className="border border-unclear-line bg-unclear-bg rounded-md p-4">
           <dt className="font-bold text-unclear">Unclear</dt>
-          <dd className="mt-1 text-ink">The client mentioned it, but with a vague, hedged, relative or currency-less value. One question each.</dd>
+          <dd className="mt-1 text-ink leading-6">The client mentioned it, but with a vague, hedged, relative or currency-less value. One question each.</dd>
         </div>
-        <div className="border border-ink rounded-md p-3">
-          <dt className="font-bold">Missing</dt>
-          <dd className="mt-1 text-ink">The request never touched it. Listed from the Decision Map for the project type, not guessed.</dd>
+        <div className="border border-missing-line bg-missing-bg rounded-md p-4">
+          <dt className="font-bold text-missing">Missing</dt>
+          <dd className="mt-1 text-ink leading-6">The request never touched it. Listed from the Decision Map for the project type, not guessed.</dd>
         </div>
       </dl>
 
-      <h2 className="mt-10 text-xl font-bold">What the tool never does</h2>
-      <ul className="mt-2 list-disc ml-5 text-sm text-ink">
+      <h2 className="mt-12 text-xl font-bold">What the tool never does</h2>
+      <ul className="mt-3 list-disc ml-5 text-sm text-ink leading-6">
         <li>It never writes a value the client did not state. A number without a currency stays Unclear.</li>
         <li>It never shows a quote that is not in the request. Candidates with invented quotes are dropped and logged.</li>
         <li>It never sends personal data to the model. Names, emails and phone numbers are masked first.</li>
@@ -82,28 +85,28 @@ export default function HowItWorks() {
         <li>It never connects to WhatsApp, email or a CRM. You copy, you send.</li>
       </ul>
 
-      <h2 className="mt-10 text-xl font-bold">The Decision Map</h2>
-      <p className="mt-1 text-sm text-muted">
+      <h2 className="mt-12 text-xl font-bold">The Decision Map</h2>
+      <p className="mt-1 text-sm text-muted tnum">
         {DECISION_MAP.length} decisions in {GROUPS.length} groups, filtered by project type. The lexicon of vague words has {LEXICON.length} entries in
         English, Hinglish and Hindi.
       </p>
-      <div className="mt-3 border border-line rounded-md overflow-hidden">
+      <div className="mt-3 border border-line rounded-md overflow-hidden bg-white">
         <table className="w-full text-sm">
-          <thead className="bg-paper">
+          <thead className="bg-stone">
             <tr className="text-left">
-              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Decision</th>
-              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Group</th>
-              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Blocks</th>
-              <th className="px-2 py-1.5 border-b-2 border-ink font-semibold">Why it matters</th>
+              <th className="px-3 py-2 border-b border-ink font-semibold">Decision</th>
+              <th className="px-3 py-2 border-b border-ink font-semibold">Group</th>
+              <th className="px-3 py-2 border-b border-ink font-semibold">Blocks</th>
+              <th className="px-3 py-2 border-b border-ink font-semibold">Why it matters</th>
             </tr>
           </thead>
           <tbody>
             {DECISION_MAP.map((e) => (
-              <tr key={e.key} className="border-t border-line align-top">
-                <td className="px-2 py-1.5 font-medium">{e.label}</td>
-                <td className="px-2 py-1.5 text-muted">{GROUPS.find((g) => g.id === e.group)?.label}</td>
-                <td className="px-2 py-1.5 text-muted">{e.blocks}</td>
-                <td className="px-2 py-1.5 text-muted">{e.reason}</td>
+              <tr key={e.key} className="border-t border-line align-top hover:bg-paper">
+                <td className="px-3 py-2 font-medium">{e.label}</td>
+                <td className="px-3 py-2 text-muted">{GROUPS.find((g) => g.id === e.group)?.label}</td>
+                <td className="px-3 py-2 text-muted">{e.blocks}</td>
+                <td className="px-3 py-2 text-muted">{e.reason}</td>
               </tr>
             ))}
           </tbody>

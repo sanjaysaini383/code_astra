@@ -12,6 +12,8 @@ import { Button, Tag } from "./ui";
 
 const STORAGE_KEY = "briefready:v1";
 const MAX_CHARS = 6000;
+/** How long a card animates out before the state actually changes. */
+const LEAVE_MS = 180;
 
 interface ApiMeta extends ReviewMeta {
   modelError?: string | null;
@@ -27,6 +29,10 @@ interface Saved {
   savedAt: string;
 }
 
+function reducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function BriefReadyApp() {
   const [text, setText] = useState("");
   const [projectType, setProjectType] = useState<ProjectType>("website");
@@ -37,6 +43,7 @@ export function BriefReadyApp() {
   const [error, setError] = useState<string | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<Set<string>>(() => new Set());
   const [savedAt, setSavedAt] = useState<string | null>(null);
   const restored = useRef(false);
   const userIds = useRef(0);
@@ -94,6 +101,7 @@ export function BriefReadyApp() {
       setPoints(json.points);
       setOverrides({});
       setActiveId(null);
+      setHoverId(null);
       window.scrollTo({ top: 0 });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
@@ -102,9 +110,35 @@ export function BriefReadyApp() {
     }
   }, [text, projectType]);
 
+  /** Let the card animate out, then apply the change. The engine state changes only once. */
+  const afterLeave = useCallback((id: string, apply: () => void) => {
+    if (reducedMotion()) {
+      apply();
+      return;
+    }
+    setLeaving((s) => new Set(s).add(id));
+    setTimeout(() => {
+      apply();
+      setLeaving((s) => {
+        const n = new Set(s);
+        n.delete(id);
+        return n;
+      });
+    }, LEAVE_MS);
+  }, []);
+
   const relabel = (id: string, label: "confirmed" | "unclear") =>
-    setPoints((ps) => ps.map((p) => (p.id === id ? { ...p, label, match: "user", source: "user", reason: label === "confirmed" ? "Marked Confirmed by you" : "Marked Unclear by you" } : p)));
-  const remove = (id: string) => setPoints((ps) => ps.filter((p) => p.id !== id));
+    afterLeave(id, () => {
+      setPoints((ps) => ps.map((p) => (p.id === id ? { ...p, label, match: "user", source: "user", reason: label === "confirmed" ? "Marked Confirmed by you" : "Marked Unclear by you" } : p)));
+      setActiveId(null);
+      setHoverId(null);
+    });
+  const remove = (id: string) =>
+    afterLeave(id, () => {
+      setPoints((ps) => ps.filter((p) => p.id !== id));
+      setActiveId((a) => (a === id ? null : a));
+      setHoverId((h) => (h === id ? null : h));
+    });
   const add = (input: AddPointInput) => {
     const r = resolveSpan(input.quote, text);
     if (!r) return;
@@ -131,6 +165,7 @@ export function BriefReadyApp() {
     setPoints([]);
     setOverrides({});
     setActiveId(null);
+    setHoverId(null);
     setSavedAt(null);
     localStorage.removeItem(STORAGE_KEY);
   };
@@ -157,7 +192,7 @@ export function BriefReadyApp() {
 
   return (
     <div className="mx-auto max-w-[1400px] px-4 sm:px-6 py-4">
-      <div className="no-print flex flex-wrap items-center gap-2 mb-3">
+      <div className="no-print enter flex flex-wrap items-center gap-2 mb-3">
         <Button onClick={() => setResult(null)}>Edit request</Button>
         <Button onClick={runReview} disabled={busy}>
           {busy ? "Reviewing" : "Review again"}
@@ -166,9 +201,9 @@ export function BriefReadyApp() {
           Clear everything
         </Button>
         <span className="ml-auto flex flex-wrap items-center gap-2 text-xs text-muted">
-          <Tag label="confirmed">{counts.confirmed} confirmed</Tag>
-          <Tag label="unclear">{counts.unclear} unclear</Tag>
-          <Tag label="missing">{counts.missing} missing</Tag>
+          <CountTag label="confirmed" n={counts.confirmed} />
+          <CountTag label="unclear" n={counts.unclear} />
+          <CountTag label="missing" n={counts.missing} />
           {savedAt ? <span>Saved in this browser.</span> : null}
         </span>
       </div>
@@ -177,27 +212,36 @@ export function BriefReadyApp() {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-3">
-          <RequestPane text={text} points={derived.points} activeId={highlightId} onSelect={setActiveId} meta={meta} />
-          <QuestionsPanel questions={derived.questions} language={meta.language} onHoverPoint={setHoverId} />
+          <RequestPane text={text} points={derived.points} activeId={highlightId} onSelect={setActiveId} onHover={setHoverId} meta={meta} style={{ "--i": 0 } as React.CSSProperties} />
+          <QuestionsPanel questions={derived.questions} language={meta.language} onHoverPoint={setHoverId} style={{ "--i": 4 } as React.CSSProperties} />
         </div>
         <div className="flex flex-col gap-3">
           <PointsColumns
             text={text}
             projectType={projectType}
             points={derived.points}
-            activeId={highlightId}
+            activeId={activeId}
+            highlightId={highlightId}
+            leavingIds={leaving}
             onSelect={setActiveId}
+            onHover={setHoverId}
             onRelabel={relabel}
             onDelete={remove}
             onAdd={add}
           />
-          <BriefEditor brief={derived.brief} overrides={overrides} onOverride={(k, v) => setOverrides((o) => ({ ...o, [k]: v }))} onHoverPoint={setHoverId} />
+          <BriefEditor
+            brief={derived.brief}
+            overrides={overrides}
+            onOverride={(k, v) => setOverrides((o) => ({ ...o, [k]: v }))}
+            onHoverPoint={setHoverId}
+            style={{ "--i": 4 } as React.CSSProperties}
+          />
         </div>
       </div>
 
-      <details className="no-print mt-4 text-xs text-muted">
-        <summary className="cursor-pointer">Gate log: what the engine dropped, downgraded or merged ({meta.gateLog.length})</summary>
-        <ul className="mt-1 ml-4 list-disc">
+      <details className="no-print mt-5 text-xs text-muted">
+        <summary className="cursor-pointer hover:text-ink">Gate log: what the engine dropped, downgraded or merged ({meta.gateLog.length})</summary>
+        <ul className="mt-2 ml-4 list-disc leading-5">
           {meta.gateLog.length === 0 ? <li>Nothing was dropped or downgraded.</li> : null}
           {meta.gateLog.map((l, i) => (
             <li key={i}>
@@ -205,7 +249,7 @@ export function BriefReadyApp() {
             </li>
           ))}
         </ul>
-        <p className="mt-1">
+        <p className="mt-2 tnum">
           Engine {meta.engineVersion}, Decision Map {meta.decisionMapVersion}, lexicon {meta.lexiconVersion}. Review took {meta.ms} ms
           {meta.modelMs ? ` plus ${meta.modelMs} ms for the model` : ""}.
         </p>
@@ -214,17 +258,29 @@ export function BriefReadyApp() {
   );
 }
 
+/** A count badge whose number pops when it changes. */
+function CountTag({ label, n }: { label: "confirmed" | "unclear" | "missing"; n: number }) {
+  return (
+    <Tag label={label}>
+      <span key={n} className="inline-block pop">
+        {n}
+      </span>{" "}
+      {label}
+    </Tag>
+  );
+}
+
 function ModeBanner({ meta }: { meta: ApiMeta }) {
   if (meta.mode === "model") {
     return (
-      <p className="no-print mb-3 text-xs text-muted">
+      <p className="no-print enter mb-3 text-xs text-muted" style={{ "--i": 1 } as React.CSSProperties}>
         AI-assisted draft using {meta.model}. The model only proposed candidates; every point above passed the provenance and specificity gates
         {meta.drops || meta.downgrades ? ` (${meta.drops} dropped, ${meta.downgrades} downgraded)` : ""}. Check before you send.
       </p>
     );
   }
   return (
-    <p className="no-print mb-3 text-xs text-ink border border-line bg-paper rounded-sm px-2 py-1.5">
+    <p className="no-print enter mb-3 text-xs text-ink border border-line bg-stone rounded-sm px-2.5 py-2" style={{ "--i": 1 } as React.CSSProperties}>
       <strong>Code-only mode.</strong>{" "}
       {meta.modelError
         ? `The model call failed (${meta.modelError}); this draft comes from the rule-based extractor alone.`

@@ -19,7 +19,10 @@ export function PointsColumns({
   projectType,
   points,
   activeId,
+  highlightId,
+  leavingIds,
   onSelect,
+  onHover,
   onRelabel,
   onDelete,
   onAdd,
@@ -27,8 +30,14 @@ export function PointsColumns({
   text: string;
   projectType: ProjectType;
   points: Point[];
+  /** The clicked point: its card scrolls into view. */
   activeId: string | null;
+  /** The clicked or hovered point: its card gets the accent ring. */
+  highlightId: string | null;
+  /** Points animating out before they are removed or moved. */
+  leavingIds: Set<string>;
   onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
   onRelabel: (id: string, label: "confirmed" | "unclear") => void;
   onDelete: (id: string) => void;
   onAdd: (p: AddPointInput) => void;
@@ -42,14 +51,16 @@ export function PointsColumns({
 
   return (
     <div className="no-print grid gap-3 md:grid-cols-3">
-      {cols.map((c) => {
+      {cols.map((c, i) => {
         const list = points.filter((p) => p.label === c.label);
         return (
-          <section key={c.label} className="border border-line rounded-md bg-white flex flex-col min-h-[200px]">
+          <section key={c.label} className="enter border border-line rounded-md bg-white flex flex-col min-h-[200px]" style={{ "--i": i + 1 } as React.CSSProperties}>
             <header className="px-3 h-10 border-b border-line flex items-center justify-between">
               <h2 className="text-sm font-bold flex items-center gap-2">
                 <Tag label={c.label}>{c.title}</Tag>
-                <span className="text-muted font-normal">{list.length}</span>
+                <span key={list.length} className="text-muted font-medium tnum pop">
+                  {list.length}
+                </span>
               </h2>
               {c.label === "confirmed" ? (
                 <Button variant="quiet" onClick={() => setAdding({ key: entriesFor(projectType)[0].key })}>
@@ -65,7 +76,10 @@ export function PointsColumns({
                   key={p.id}
                   point={p}
                   active={activeId === p.id}
+                  highlighted={highlightId === p.id}
+                  leaving={leavingIds.has(p.id)}
                   onSelect={onSelect}
+                  onHover={onHover}
                   onRelabel={onRelabel}
                   onDelete={onDelete}
                   onAnswer={(key) => setAdding({ key })}
@@ -94,14 +108,20 @@ export function PointsColumns({
 function PointCard({
   point: p,
   active,
+  highlighted,
+  leaving,
   onSelect,
+  onHover,
   onRelabel,
   onDelete,
   onAnswer,
 }: {
   point: Point;
   active: boolean;
+  highlighted: boolean;
+  leaving: boolean;
   onSelect: (id: string | null) => void;
+  onHover: (id: string | null) => void;
   onRelabel: (id: string, label: "confirmed" | "unclear") => void;
   onDelete: (id: string) => void;
   onAnswer: (key: string) => void;
@@ -111,28 +131,34 @@ function PointCard({
     if (active) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [active]);
   const entry = entryByKey(p.key);
+  const interactive = p.label !== "missing";
   return (
     <li
       ref={ref}
-      className={`border rounded-sm px-2.5 py-2 text-sm ${active ? "border-primary bg-primary-bg" : "border-line"} ${p.label !== "missing" ? "cursor-pointer" : ""}`}
-      onClick={() => p.label !== "missing" && onSelect(active ? null : p.id)}
+      data-card
+      className={`enter border rounded-sm px-3 py-2.5 text-sm bg-white ${leaving ? "leave" : ""} ${
+        highlighted ? "card-active bg-accent-bg" : "border-line hover:border-line-strong"
+      } ${interactive ? "cursor-pointer" : ""}`}
+      onClick={() => interactive && onSelect(active ? null : p.id)}
+      onMouseEnter={() => interactive && onHover(p.id)}
+      onMouseLeave={() => interactive && onHover(null)}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="font-semibold leading-5">{p.title}</p>
           {entry ? <p className="text-xs text-muted">{entry.label}</p> : null}
         </div>
-        <span className="text-[11px] text-muted text-right shrink-0 max-w-[38%]">{BLOCK_TEXT[p.blocks]}</span>
+        <span className="text-[11px] text-muted text-right shrink-0 max-w-[38%] leading-4 pt-0.5">{BLOCK_TEXT[p.blocks]}</span>
       </div>
-      {p.label !== "missing" && p.value && p.value !== p.quote ? <p className="mt-1">{p.value}</p> : null}
+      {p.label !== "missing" && p.value && p.value !== p.quote ? <p className="mt-1.5">{p.value}</p> : null}
       {p.quote ? (
-        <p className="mt-1">
+        <p className="mt-1.5">
           <Quote>{p.quote}</Quote>
           {p.match === "user" ? <Tag label="user" className="ml-1">by you</Tag> : p.match === "fuzzy" ? <span className="ml-1 text-[11px] text-muted">(near match)</span> : null}
         </p>
       ) : null}
-      <p className="mt-1 text-xs text-muted">{p.reason}</p>
-      <div className="mt-1.5 flex flex-wrap gap-1" onClick={(e) => e.stopPropagation()}>
+      <p className="mt-1.5 text-xs text-muted leading-5">{p.reason}</p>
+      <div className="mt-2 flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
         {p.label === "unclear" ? (
           <Button variant="danger" onClick={() => onRelabel(p.id, "confirmed")} title="Mark as Confirmed. Do this only if you have checked it with the client.">
             Mark Confirmed
@@ -157,6 +183,8 @@ function PointCard({
   );
 }
 
+const FIELD = "mt-1 block w-full h-8 border border-line rounded-sm bg-white px-2 text-sm text-ink hover:border-line-strong";
+
 function AddPointForm({
   text,
   projectType,
@@ -178,15 +206,15 @@ function AddPointForm({
   const ok = !!resolved && value.trim().length > 0;
 
   return (
-    <div className="md:col-span-3 border border-primary rounded-md bg-primary-bg p-3">
+    <div className="enter md:col-span-3 border border-accent rounded-md bg-accent-bg p-4">
       <p className="text-sm font-semibold">Add a point</p>
       <p className="text-xs text-muted mt-0.5">
         A point needs the client&rsquo;s exact words. The quote must appear in the request; the tool will not accept a paraphrase.
       </p>
-      <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]">
+      <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_1.5fr_auto]">
         <label className="text-xs text-muted">
           Decision
-          <select value={key} onChange={(e) => setKey(e.target.value)} className="mt-0.5 block w-full h-8 border border-line rounded-sm bg-white px-2 text-sm text-ink">
+          <select value={key} onChange={(e) => setKey(e.target.value)} className={FIELD}>
             {entriesFor(projectType).map((e) => (
               <option key={e.key} value={e.key}>
                 {e.label}
@@ -196,32 +224,32 @@ function AddPointForm({
         </label>
         <label className="text-xs text-muted">
           Value
-          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. ₹15,000 fixed" className="mt-0.5 block w-full h-8 border border-line rounded-sm bg-white px-2 text-sm text-ink" />
+          <input value={value} onChange={(e) => setValue(e.target.value)} placeholder="e.g. ₹15,000 fixed" className={FIELD} />
         </label>
         <label className="text-xs text-muted">
           Quote from the request
-          <input value={quote} onChange={(e) => setQuote(e.target.value)} placeholder="paste the client's words" className="mt-0.5 block w-full h-8 border border-line rounded-sm bg-white px-2 text-sm text-ink" />
+          <input value={quote} onChange={(e) => setQuote(e.target.value)} placeholder="paste the client's words" className={FIELD} />
         </label>
         <label className="text-xs text-muted">
           Label
-          <select value={label} onChange={(e) => setLabel(e.target.value as "confirmed" | "unclear")} className="mt-0.5 block w-full h-8 border border-line rounded-sm bg-white px-2 text-sm text-ink">
+          <select value={label} onChange={(e) => setLabel(e.target.value as "confirmed" | "unclear")} className={FIELD}>
             <option value="confirmed">Confirmed</option>
             <option value="unclear">Unclear</option>
           </select>
         </label>
       </div>
-      <p className="mt-1 text-xs">
+      <p className="mt-2 text-xs">
         {quote.trim() ? (
           resolved ? (
             <span className="text-ok">Quote found in the request{resolved.method === "fuzzy" ? " (near match; the exact words will be used)" : ""}.</span>
           ) : (
-            <span className="text-ink">Those words are not in the request.</span>
+            <span className="text-accent-strong">Those words are not in the request.</span>
           )
         ) : (
           <span className="text-muted">Tip: select the words in the request pane and paste them here.</span>
         )}
       </p>
-      <div className="mt-2 flex gap-2">
+      <div className="mt-3 flex gap-2">
         <Button variant="primary" disabled={!ok} onClick={() => onSubmit({ key, value: value.trim(), quote: quote.trim(), label })}>
           Add point
         </Button>
