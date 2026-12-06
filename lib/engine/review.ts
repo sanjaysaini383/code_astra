@@ -29,11 +29,13 @@ export function review(text: string, options: ReviewOptions = {}, now = new Date
   const candidates = [...codeExtract(masked, language, projectType, { now }), ...(options.modelCandidates ?? [])];
   const gated = applyGates(candidates, masked, { language, idGen, now });
 
-  // Translate spans and quotes back to the original text.
+  // Translate spans, quotes and values back to the original text. A value that still carries a mask
+  // token ("[EMAIL_1]") gets the client's real words back, so no placeholder ever reaches the brief.
   const points: Point[] = gated.points.map((p) => {
-    if (!p.span) return p;
+    const value = p.value && table.length ? table.reduce((v, e) => v.split(e.token).join(e.original), p.value) : p.value;
+    if (!p.span) return value === p.value ? p : { ...p, value };
     const span = restoreSpan(p.span, table);
-    return { ...p, span, quote: text.slice(span.start, span.end) };
+    return { ...p, span, value, quote: text.slice(span.start, span.end) };
   });
   points.sort((a, b) => (a.span?.start ?? 1e9) - (b.span?.start ?? 1e9));
 

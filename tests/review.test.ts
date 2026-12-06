@@ -124,3 +124,18 @@ describe("Hinglish and Hindi", () => {
     expect(r.points.filter((p) => p.label === "unclear").length).toBeGreaterThan(0);
   });
 });
+
+describe("masked values", () => {
+  it("restores a mask token inside a model value to the client's words", () => {
+    const text = "Form submissions mail karo anil.ca@example.com par.";
+    const r = review(text, {
+      projectType: "website",
+      language: "hinglish",
+      modelCandidates: [{ key: "forms_delivery", title: "Forms", value: "[EMAIL_1]", quote: "mail karo [EMAIL_1]", label: "confirmed", source: "model" }],
+      modelName: "test",
+    });
+    const p = r.points.find((x: { key: string | null }) => x.key === "forms_delivery");
+    expect(p?.value).toBe("anil.ca@example.com");
+    expect(p?.quote).toBe("mail karo anil.ca@example.com");
+  });
+});

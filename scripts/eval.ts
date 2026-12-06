@@ -156,9 +156,12 @@ async function main() {
   const items = set.items.slice(0, limit);
   const provider: ModelProvider | null = codeOnly ? null : await getProvider();
 
-  const conditions: Record<string, { label: string; metrics: Metrics; perItem: Record<string, { confirmed: number; unclear: number; missing: number; invented: number; badQuotes: number }> }> = {};
+  const conditions: Record<
+    string,
+    { label: string; metrics: Metrics; perItem: Record<string, { confirmed: number; unclear: number; missing: number; invented: number; badQuotes: number }>; modelErrors: number }
+  > = {};
 
-  const record = (name: string, label: string, outputs: Map<string, { points: OutPoint[]; ms: number }>) => {
+  const record = (name: string, label: string, outputs: Map<string, { points: OutPoint[]; ms: number }>, modelErrors = 0) => {
     const perItem: Record<string, { confirmed: number; unclear: number; missing: number; invented: number; badQuotes: number }> = {};
     for (const it of items) {
       const o = outputs.get(it.id);
@@ -172,7 +175,7 @@ async function main() {
         badQuotes: o.points.filter((p) => p.label !== "missing" && (!p.quote || !it.text.includes(p.quote))).length,
       };
     }
-    conditions[name] = { label, metrics: score(items, outputs), perItem };
+    conditions[name] = { label, metrics: score(items, outputs), perItem, modelErrors };
   };
 
   // 1. code-only
@@ -190,29 +193,21 @@ async function main() {
   if (provider) {
     console.log(`model: ${provider.name}/${provider.model}`);
     // 2. engine + model
-    const outputs = new Map<string, { points: OutPoint[]; ms: number }>();
-    let i = 0;
-    for (const it of items) {
-      const t0 = Date.now();
+    const em = await runModelCondition("engine+model", items, async (it) => {
       const { masked } = maskPII(it.text);
-      const res = await extractCandidates(provider, masked, it.projectType, it.language, MODEL_OUTPUT_JSON_SCHEMA);
+      const res = await extractCandidates(provider, masked, it.projectType, it.language, MODEL_OUTPUT_JSON_SCHEMA, MODEL_OPTS);
       const r = review(it.text, { projectType: it.projectType, language: it.language, modelCandidates: res.candidates, modelName: provider.model }, NOW);
-      outputs.set(it.id, { points: toOut(r), ms: Date.now() - t0 });
-      process.stdout.write(`engine+model ${++i}/${items.length} ${it.id}${res.error ? ` (model error: ${res.error})` : ""}\n`);
-    }
-    record("engineModel", `Engine with ${provider.model} candidates`, outputs);
+      return { points: toOut(r), error: res.error };
+    });
+    record("engineModel", `Engine with ${provider.model} candidates`, em.outputs, em.errors);
 
     // 3. baseline: raw model output, no masking, no gates
-    const base = new Map<string, { points: OutPoint[]; ms: number }>();
-    i = 0;
-    for (const it of items) {
-      const t0 = Date.now();
-      const res = await baselineCandidates(provider, it.text, it.projectType, MODEL_OUTPUT_JSON_SCHEMA);
+    const base = await runModelCondition("baseline", items, async (it) => {
+      const res = await baselineCandidates(provider, it.text, it.projectType, MODEL_OUTPUT_JSON_SCHEMA, MODEL_OPTS);
       const points: OutPoint[] = res.candidates.map((c: Candidate) => ({ key: c.key, label: c.label, quote: c.quote, exclusion: !!c.exclusion }));
-      base.set(it.id, { points, ms: Date.now() - t0 });
-      process.stdout.write(`baseline ${++i}/${items.length} ${it.id}${res.error ? ` (model error: ${res.error})` : ""}\n`);
-    }
-    record("baseline", `One-shot ${provider.model} prompt, raw output`, base);
+      return { points, error: res.error };
+    });
+    record("baseline", `One-shot ${provider.model} prompt, raw output`, base.outputs, base.errors);
   }
 
   const results = {
@@ -250,6 +245,51 @@ async function main() {
     );
   }
   console.log(`wrote ${outPath}`);
+}
+
+/** Honour the server's retry delay (free tier: 15 requests per minute) instead of failing fast like the API route. */
+const MODEL_OPTS = { retries: 2, maxBackoffMs: 65_000 };
+
+/**
+ * Run one model condition over the set, one request at a time. Items whose model call still failed after
+ * the provider's own retries are run once more after a minute, so a transient rate limit does not leave a
+ * code-only result in a model column. The number of items that failed both times is reported.
+ */
+async function runModelCondition(
+  name: string,
+  items: Item[],
+  one: (it: Item) => Promise<{ points: OutPoint[]; error?: string }>,
+): Promise<{ outputs: Map<string, { points: OutPoint[]; ms: number }>; errors: number }> {
+  const outputs = new Map<string, { points: OutPoint[]; ms: number }>();
+  const failed: Item[] = [];
+  let i = 0;
+  for (const it of items) {
+    const t0 = Date.now();
+    const r = await one(it);
+    outputs.set(it.id, { points: r.points, ms: Date.now() - t0 });
+    if (r.error) failed.push(it);
+    process.stdout.write(`${name} ${++i}/${items.length} ${it.id}${r.error ? ` (model error: ${r.error.slice(0, 140)})` : ""}\n`);
+    await pause();
+  }
+  let errors = 0;
+  if (failed.length) {
+    console.log(`${name}: retrying ${failed.length} failed item(s) after a 60 s wait`);
+    await pause(60_000);
+    for (const it of failed) {
+      const t0 = Date.now();
+      const r = await one(it);
+      if (r.error) errors++;
+      else outputs.set(it.id, { points: r.points, ms: Date.now() - t0 });
+      process.stdout.write(`${name} retry ${it.id}${r.error ? ` (model error: ${r.error.slice(0, 140)})` : " ok"}\n`);
+      await pause();
+    }
+  }
+  return { outputs, errors };
+}
+
+/** Keep well inside free-tier rate limits between model calls (15 per minute on Gemini's free tier). */
+function pause(ms = Number(process.env.EVAL_PAUSE_MS) || 3000): Promise<void> {
+  return new Promise((r) => setTimeout(r, ms));
 }
 
 function countBy<T>(arr: T[], f: (x: T) => string): Record<string, number> {

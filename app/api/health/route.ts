@@ -10,6 +10,6 @@ export async function GET() {
     engine: ENGINE_VERSION,
     decisionMapEntries: DECISION_MAP.length,
     lexiconEntries: LEXICON.length,
-    model: provider === "gemini" && process.env.GEMINI_API_KEY ? process.env.GEMINI_MODEL || "gemini-2.5-flash" : provider === "openai" && process.env.OPENAI_API_KEY ? process.env.OPENAI_MODEL || "gpt-4o-mini" : "code-only",
+    model: provider === "gemini" && process.env.GEMINI_API_KEY ? process.env.GEMINI_MODEL || "gemini-3.5-flash-lite" : provider === "openai" && process.env.OPENAI_API_KEY ? process.env.OPENAI_MODEL || "gpt-4o-mini" : "code-only",
   });
 }

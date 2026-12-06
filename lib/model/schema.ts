@@ -22,6 +22,21 @@ export const ModelOutputSchema = z.object({
 
 export type ModelOutput = z.infer<typeof ModelOutputSchema>;
 
+/**
+ * Lenient shape for the eval baseline only. The naive prompt is taken "as-is", so an empty quote or an
+ * over-long paraphrase must be kept (and counted as a hallucination), not rejected as a schema error.
+ */
+const BaselinePointSchema = z.object({
+  key: z.string().max(80),
+  title: z.string().max(200),
+  value: z.string().max(2000).nullable().optional(),
+  quote: z.string().max(2000).nullable().optional(),
+  label: z.enum(["confirmed", "unclear"]),
+  reason: z.string().max(1000).optional(),
+  exclusion: z.boolean().optional(),
+});
+const BaselineOutputSchema = z.object({ points: z.array(BaselinePointSchema).max(200) });
+
 /** JSON Schema handed to the providers so the model is forced into this shape. */
 export const MODEL_OUTPUT_JSON_SCHEMA = {
   type: "object",
@@ -49,20 +64,21 @@ export const MODEL_OUTPUT_JSON_SCHEMA = {
 const KNOWN_KEYS = new Set(DECISION_MAP.map((e) => e.key));
 
 /** Parse raw model text into candidates. Unknown keys are kept with key = null so nothing is silently invented. */
-export function parseModelOutput(raw: string): { candidates: Candidate[]; error?: string } {
+export function parseModelOutput(raw: string, opts: { lenient?: boolean } = {}): { candidates: Candidate[]; error?: string } {
   let json: unknown;
   try {
     json = JSON.parse(stripFences(raw));
   } catch {
     return { candidates: [], error: "Model returned invalid JSON" };
   }
-  const parsed = ModelOutputSchema.safeParse(json);
+  const parsed = (opts.lenient ? BaselineOutputSchema : ModelOutputSchema).safeParse(json);
   if (!parsed.success) return { candidates: [], error: `Model output did not match the schema: ${parsed.error.issues[0]?.message ?? "unknown"}` };
-  const candidates: Candidate[] = parsed.data.points.map((p) => ({
+  const points = parsed.data.points as z.infer<typeof BaselinePointSchema>[];
+  const candidates: Candidate[] = points.map((p) => ({
     key: KNOWN_KEYS.has(p.key) ? p.key : null,
-    title: p.title.trim(),
-    value: (p.value ?? p.quote).trim(),
-    quote: p.quote.trim(),
+    title: (p.title || p.key || "?").trim(),
+    value: (p.value ?? p.quote ?? "").trim(),
+    quote: (p.quote ?? "").trim(),
     label: p.label,
     reason: p.reason?.trim(),
     exclusion: p.exclusion ?? false,

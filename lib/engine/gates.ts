@@ -31,12 +31,20 @@ function hasSpecificValue(value: string, quote: string, language: Language, key?
   const v = `${value} ${quote}`;
   if (isOnlyVague(value, language)) return { ok: false, reason: `"${value}" is a vague term, not a value` };
   if (key === "business" && source === "lexicon") return { ok: true, reason: "Names a kind of business" };
+  if (key === "design_refs" && source === "lexicon") return { ok: true, reason: "Names a reference site or brand" };
+  const url = /\b[a-z0-9-]+\.(?:com|in|org|net|io|ai|co|app|xyz|shop|store)\b/i.test(v);
+  const properNoun = /(?:^|[^.!?\n]\s)[A-Z][a-z]{2,}/.test(quote.trim().replace(/^[A-Z]/, "x"));
+  if (key === "design_refs") {
+    // A design direction is Confirmed only when it names something: a site, a brand, a place. "Professional,
+    // no flashiness" is a taste, and a taste is a question, however many words it has.
+    return url || properNoun ? { ok: true, reason: url ? "Contains a URL" : "Names a reference" } : { ok: false, reason: "A design direction without a named reference" };
+  }
   if (/\d/.test(v)) return { ok: true, reason: "Contains a number or date" };
-  if (/\b[a-z0-9-]+\.(?:com|in|org|net|io|ai|co|app|xyz|shop|store)\b/i.test(v)) return { ok: true, reason: "Contains a URL" };
+  if (url) return { ok: true, reason: "Contains a URL" };
   if (/,|\band\b|\baur\b|&|\+|\//.test(value) && value.split(/,|\band\b|\baur\b|&|\+|\//).filter((s) => s.trim()).length >= 2) return { ok: true, reason: "A named list" };
   if (SPECIFIC_NOUNS.test(v)) return { ok: true, reason: "Names a specific item" };
   // a proper noun not at sentence start (e.g. "Pune", "Blue Tokai")
-  if (/(?:^|[^.!?\n]\s)[A-Z][a-z]{2,}/.test(quote.trim().replace(/^[A-Z]/, "x"))) return { ok: true, reason: "Names a specific person, place or company" };
+  if (properNoun) return { ok: true, reason: "Names a specific person, place or company" };
   if (/\b(?:yes|no|haan|nahi|not needed|excluded|will|won't|we'll|i'll|hum|main|myself|ourselves|yourself|khud|maintains?|manages?|edits?|updates?)\b/i.test(v)) return { ok: true, reason: "An explicit statement" };
   return { ok: false, reason: "No specific value (number, date, name, list, URL or yes/no) in the quote" };
 }
@@ -160,11 +168,15 @@ export function mergePoints(points: Point[], log: GateLogEntry[]): Point[] {
       continue;
     }
     const k = kept[dupIdx];
-    const metaKeys = new Set(["budget", "launch_date", "pages"]);
+    // The code extractor's point wins over a model point for the same decision and words: its label and
+    // value come from auditable rules. The model only adds what the code did not find. Between two
+    // model points, the higher label wins, then the longer quote.
     const preferP =
-      (metaKeys.has(p.key ?? "") && p.source === "lexicon" && k.source !== "lexicon") ||
-      (!(metaKeys.has(p.key ?? "") && k.source === "lexicon") &&
-        (LABEL_RANK[p.label] > LABEL_RANK[k.label] || (LABEL_RANK[p.label] === LABEL_RANK[k.label] && (p.quote?.length ?? 0) > (k.quote?.length ?? 0))));
+      p.source === "lexicon" && k.source !== "lexicon"
+        ? true
+        : k.source === "lexicon" && p.source !== "lexicon"
+          ? false
+          : LABEL_RANK[p.label] > LABEL_RANK[k.label] || (LABEL_RANK[p.label] === LABEL_RANK[k.label] && (p.quote?.length ?? 0) > (k.quote?.length ?? 0));
     if (preferP) {
       kept[dupIdx] = { ...p, id: k.id };
       log.push({ candidate: `${k.key ?? "?"}: ${k.title}`, outcome: "merged", reason: `Merged into ${p.title} (same decision, same words)` });
@@ -172,5 +184,35 @@ export function mergePoints(points: Point[], log: GateLogEntry[]): Point[] {
       log.push({ candidate: `${p.key ?? "?"}: ${p.title}`, outcome: "merged", reason: `Merged into ${k.title} (same decision, same words)` });
     }
   }
-  return kept;
+  return dropRefiled(kept, log);
+}
+
+const VALUE_FILLER = new Set(["and", "aur", "or", "the", "a", "an", "maybe", "optional", "possibly", "page", "pages", "bas", "only"]);
+
+/** Order-free comparison form of a value: lower case, letters and digits only, filler words removed. */
+function valueForm(s: string | null | undefined): string {
+  return (s ?? "")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w && !VALUE_FILLER.has(w))
+    .sort()
+    .join(" ");
+}
+
+/**
+ * A model point that re-files the code extractor's words under a different decision is dropped:
+ * same words (overlapping spans) and the same value. Without this, "(maybe gallery)" shows up as both a
+ * page and a feature, and "First batch needed by 15 January" as both the delivery date and a content deadline.
+ */
+function dropRefiled(points: Point[], log: GateLogEntry[]): Point[] {
+  const code = points.filter((p) => p.source === "lexicon" && p.span);
+  return points.filter((p) => {
+    if (p.source === "lexicon" || !p.span) return true;
+    const pv = valueForm(p.value);
+    if (!pv) return true;
+    const k = code.find((c) => c.key !== p.key && overlap(c.span!, p.span!) && (valueForm(c.value) === pv || valueForm(c.quote) === pv));
+    if (!k) return true;
+    log.push({ candidate: `${p.key ?? "?"}: ${p.title}`, outcome: "merged", reason: `Same words and value already filed under ${k.title}` });
+    return false;
+  });
 }

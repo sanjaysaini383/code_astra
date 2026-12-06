@@ -29,26 +29,41 @@ export interface ExtractResult {
 
 export const DEFAULT_TIMEOUT_MS = 20_000;
 
+export interface CallOptions {
+  timeoutMs?: number;
+  /** Retries after a failed or malformed call. Default 1. */
+  retries?: number;
+  /** Longest wait honoured before a retry when the server asks for one (rate limit). Default 2 s, so the API route falls back to code-only quickly. */
+  maxBackoffMs?: number;
+}
+
 export async function extractCandidates(
   provider: ModelProvider,
   masked: string,
   projectType: ProjectType,
   language: Language,
   jsonSchema: unknown,
-  opts: { timeoutMs?: number; retries?: number } = {},
+  opts: CallOptions = {},
 ): Promise<ExtractResult> {
   return runWithRetry(provider, extractionSystemPrompt(projectType, language), masked, jsonSchema, opts);
 }
 
-/** Baseline for the eval harness only: raw text, naive prompt, no gates afterwards. */
+/** Baseline for the eval harness only: raw text, naive prompt, lenient parse, no gates afterwards. */
 export async function baselineCandidates(
   provider: ModelProvider,
   text: string,
   projectType: ProjectType,
   jsonSchema: unknown,
-  opts: { timeoutMs?: number; retries?: number } = {},
+  opts: CallOptions = {},
 ): Promise<ExtractResult> {
-  return runWithRetry(provider, baselineSystemPrompt(projectType), text, jsonSchema, opts);
+  return runWithRetry(provider, baselineSystemPrompt(projectType), text, jsonSchema, { ...opts, lenient: true });
+}
+
+/** Delay the server asked for on a rate-limit error (Gemini: "Please retry in 32.7s" or RetryInfo), else 0. */
+export function retryDelayMs(message: string): number {
+  if (!/\b429\b|RESOURCE_EXHAUSTED|rate limit|Too Many Requests/i.test(message)) return 0;
+  const m = message.match(/retry in (\d+(?:\.\d+)?)s/i) ?? message.match(/"retryDelay":"(\d+(?:\.\d+)?)s"/);
+  return m ? Math.ceil(parseFloat(m[1]) * 1000) + 500 : 5000;
 }
 
 async function runWithRetry(
@@ -56,7 +71,7 @@ async function runWithRetry(
   system: string,
   user: string,
   jsonSchema: unknown,
-  opts: { timeoutMs?: number; retries?: number },
+  opts: CallOptions & { lenient?: boolean },
 ): Promise<ExtractResult> {
   const t0 = Date.now();
   const retries = opts.retries ?? 1;
@@ -64,7 +79,7 @@ async function runWithRetry(
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const raw = await provider.complete({ system, user, jsonSchema, timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT_MS });
-      const parsed = parseModelOutput(raw);
+      const parsed = parseModelOutput(raw, { lenient: opts.lenient });
       if (parsed.error && attempt < retries) {
         lastError = parsed.error;
         continue;
@@ -72,6 +87,10 @@ async function runWithRetry(
       return { candidates: parsed.candidates, raw, error: parsed.error, ms: Date.now() - t0 };
     } catch (e) {
       lastError = e instanceof Error ? e.message : String(e);
+      if (attempt < retries) {
+        const wait = Math.min(retryDelayMs(lastError), opts.maxBackoffMs ?? 2_000);
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+      }
     }
   }
   return { candidates: [], raw: "", error: lastError || "Model call failed", ms: Date.now() - t0 };
@@ -82,7 +101,7 @@ export async function getProvider(env: NodeJS.ProcessEnv = process.env): Promise
   const choice = (env.MODEL_PROVIDER ?? (env.GEMINI_API_KEY ? "gemini" : env.OPENAI_API_KEY ? "openai" : "none")).toLowerCase();
   if (choice === "gemini" && env.GEMINI_API_KEY) {
     const { GeminiProvider } = await import("./gemini");
-    return new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL || "gemini-2.5-flash");
+    return new GeminiProvider(env.GEMINI_API_KEY, env.GEMINI_MODEL || "gemini-3.5-flash-lite");
   }
   if (choice === "openai" && env.OPENAI_API_KEY) {
     const { OpenAICompatibleProvider } = await import("./openai");

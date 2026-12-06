@@ -67,3 +67,62 @@ describe("Gate 2: specificity", () => {
     expect(r.points[0].label).toBe("unclear");
   });
 });
+
+describe("merging code and model points", () => {
+  const req = "Bakery ke liye ek page ki website chahiye, menu aur location bas. First batch needed by 15 January.";
+  it("drops a model point that re-files the code extractor's words under another decision", () => {
+    const r = applyGates(
+      [
+        cand({ key: "pages", quote: "menu aur location", value: "menu, location", source: "lexicon" }),
+        cand({ key: "features", quote: "menu aur location bas", value: "menu, location" }),
+        cand({ key: "launch_date", quote: "15 January", value: "15 Jan 2027", source: "lexicon" }),
+        cand({ key: "content_deadline", quote: "First batch needed by 15 January.", value: "15 January" }),
+      ],
+      req,
+      opts,
+    );
+    expect(r.points.map((p) => p.key).sort()).toEqual(["launch_date", "pages"]);
+    expect(r.log.filter((l) => l.outcome === "merged")).toHaveLength(2);
+  });
+
+  it("drops the model's 'gallery page' when the code already has 'maybe gallery' as a feature", () => {
+    const t = "Pages: home, menu, about, contact (maybe gallery).";
+    const r = applyGates(
+      [
+        cand({ key: "features", quote: "maybe gallery", value: "Gallery", label: "unclear", source: "lexicon" }),
+        cand({ key: "pages", quote: "(maybe gallery)", value: "gallery", label: "unclear" }),
+      ],
+      t,
+      opts,
+    );
+    expect(r.points.map((p) => p.key)).toEqual(["features"]);
+  });
+
+  it("keeps a model point on the same words when it adds a different value", () => {
+    const t = "Shopify store with Razorpay payments.";
+    const r = applyGates(
+      [
+        cand({ key: "platform", quote: "Shopify", value: "Shopify", source: "lexicon" }),
+        cand({ key: "data_integrations", quote: "Shopify store with Razorpay payments", value: "Razorpay" }),
+      ],
+      t,
+      opts,
+    );
+    expect(r.points.map((p) => p.key).sort()).toEqual(["data_integrations", "platform"]);
+  });
+});
+
+describe("design references and masked values", () => {
+  it("downgrades a model design direction that names nothing", () => {
+    const t = "Design should look professional, no flashiness. Something like bluetokai.com would be nice.";
+    const r = applyGates(
+      [
+        cand({ key: "design_refs", quote: "look professional, no flashiness", value: "Professional, no flashiness" }),
+        cand({ key: "design_refs", quote: "Something like bluetokai.com", value: "bluetokai.com" }),
+      ],
+      t,
+      opts,
+    );
+    expect(r.points.map((p) => p.label)).toEqual(["unclear", "confirmed"]);
+  });
+});
