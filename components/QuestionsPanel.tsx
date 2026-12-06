@@ -66,7 +66,7 @@ export function QuestionsPanel({ questions, language, onHoverPoint }: { question
                 {q.text.whatsapp}
                 {entry ? <span className="block text-xs text-muted">{entry.label}</span> : null}
               </span>
-              <span className="text-[11px] text-muted whitespace-nowrap">blocks: {BLOCK_TEXT[q.blocks]}</span>
+              <span className="text-[11px] text-muted text-right shrink-0">blocks: {BLOCK_TEXT[q.blocks]}</span>
             </li>
           );
         })}

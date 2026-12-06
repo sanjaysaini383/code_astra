@@ -122,7 +122,7 @@ function PointCard({
           <p className="font-semibold leading-5">{p.title}</p>
           {entry ? <p className="text-xs text-muted">{entry.label}</p> : null}
         </div>
-        <span className="text-[11px] text-muted whitespace-nowrap">{BLOCK_TEXT[p.blocks]}</span>
+        <span className="text-[11px] text-muted text-right shrink-0 max-w-[38%]">{BLOCK_TEXT[p.blocks]}</span>
       </div>
       {p.label !== "missing" && p.value && p.value !== p.quote ? <p className="mt-1">{p.value}</p> : null}
       {p.quote ? (

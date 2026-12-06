@@ -78,7 +78,7 @@ export function codeExtract(masked: string, language: Language, projectType: Pro
     out.push({
       key,
       title: key === "content_deadline" ? "Content deadline" : startDate ? "Start date" : "Launch date",
-      value: d.iso ? (d.relative ? `${d.raw} (about ${d.iso})` : d.iso) : d.raw,
+      value: d.iso ? (d.relative ? `${d.raw} (about ${humanDate(d.iso)})` : humanDate(d.iso)) : d.raw,
       quote: quote(d.span),
       label: d.relative || startDate ? "unclear" : "confirmed",
       reason: startDate ? "A start date, not a date the site must be live by" : d.relative ? "A relative time, not a date" : "Date stated",
@@ -131,6 +131,13 @@ export function codeExtract(masked: string, language: Language, projectType: Pro
   }
 
   return out;
+}
+
+/** "2026-12-20" -> "20 Dec 2026" */
+export function humanDate(iso: string): string {
+  const [y, m, d] = iso.split("-").map((x) => parseInt(x, 10));
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${d} ${months[m - 1]} ${y}`;
 }
 
 function capitalise(s: string): string {

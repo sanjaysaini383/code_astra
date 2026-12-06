@@ -6,7 +6,7 @@ import type { Label } from "@/lib/engine/types";
 type Variant = "primary" | "secondary" | "quiet" | "danger";
 
 export function Button({ variant = "secondary", className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  const base = "inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-sm border transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+  const base = "inline-flex items-center gap-1.5 h-8 px-3 text-sm font-medium rounded-sm border transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed";
   const styles: Record<Variant, string> = {
     primary: "bg-primary text-white border-primary hover:bg-[#172f6f]",
     secondary: "bg-white text-ink border-line hover:border-ink",

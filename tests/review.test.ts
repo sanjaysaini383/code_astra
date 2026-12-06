@@ -20,7 +20,8 @@ describe("review (code-only)", () => {
     expect(byKey("business").find((p) => p.label === "confirmed")?.value).toBe("cafe in Pune");
     expect(byKey("pages").find((p) => p.label === "confirmed")?.value).toBe("home, menu, about, contact");
     expect(byKey("budget")[0].label).toBe("unclear");
-    expect(byKey("launch_date").find((p) => p.label === "confirmed")?.value).toBe("2026-12-20");
+    expect(byKey("launch_date").find((p) => p.label === "confirmed")?.value).toBe("20 Dec 2026");
+    expect(byKey("launch_date").find((p) => p.label === "confirmed")?.meta?.date).toBe("2026-12-20");
     expect(byKey("design_refs").map((p) => p.label).sort()).toEqual(["confirmed", "unclear"]);
     expect(byKey("features").every((p) => p.label === "unclear" && p.meta?.optional)).toBe(true);
     expect(byKey("features").map((p) => p.value).sort()).toEqual(["Gallery", "Online ordering"]);
@@ -44,7 +45,7 @@ describe("review (code-only)", () => {
     expect(f("budget").tbc).toBe(true);
     expect(f("budget").note).toContain("around 15k");
     expect(f("pages").value).toBe("home, menu, about, contact");
-    expect(f("launch_date").value).toBe("2026-12-20");
+    expect(f("launch_date").value).toBe("20 Dec 2026");
     expect(r.brief.summary).toContain(TBC);
     const md = renderBriefMarkdown(r.brief, GROUPS);
     expect(md).toContain("# Project brief");
