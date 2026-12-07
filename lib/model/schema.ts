@@ -1,6 +1,7 @@
 /**
  * The only thing the model may return: a list of candidate points.
- * Every candidate still has to pass Gate 1 (quote exists) and Gate 2 (value is specific) in the engine.
+ * Every candidate still has to pass Gate 1 (quote exists), Gate 2 (value is specific) and Gate 3 (the sentence
+ * reads as a commitment) in the engine.
  */
 import { z } from "zod";
 import { DECISION_MAP } from "../engine/knowledge";

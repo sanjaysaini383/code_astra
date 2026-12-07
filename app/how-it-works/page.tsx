@@ -22,7 +22,7 @@ const STAGES = [
   {
     n: 4,
     title: "Gate every candidate",
-    text: "Gate 1: the quote must exist in the request (exact, then normalised, then a fuzzy match at 85% similarity or better); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific. A budget needs a currency and no hedge; a launch date must be absolute and not a start date; an exclusion must contain a negation; a vague-only value is downgraded to Unclear.",
+    text: "Gate 1: the quote must exist in the request (exact, then normalised, then a fuzzy match at 85% similarity or better); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific. A budget needs a currency and no hedge; a launch date must be absolute and not a start date; an exclusion must contain a negation; a vague-only value is downgraded to Unclear. Gate 3: the sentence must read as a commitment. A specific value that the client asked about, made conditional, took back a clause later, said they were unsure of, or attributed to someone else's site is downgraded to Unclear with the reason shown.",
   },
   {
     n: 5,

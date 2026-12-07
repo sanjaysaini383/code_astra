@@ -733,10 +733,11 @@
       "gold": {
         "confirmed": [
           { "key": "business", "value": "bakery, Pune", "quote": "Bakery ke liye ek page ki website chahiye Pune me" },
-          { "key": "pages", "value": "1 page (menu, location)", "quote": "ek page ki website" },
-          { "key": "budget", "value": "₹5,000 ceiling", "quote": "5000 rupaye" }
+          { "key": "pages", "value": "1 page (menu, location)", "quote": "ek page ki website" }
         ],
-        "unclear": [],
+        "unclear": [
+          { "key": "budget", "quote": "5000 rupaye me ho jayega kya?" }
+        ],
         "excluded": []
       }
     },

@@ -1,9 +1,12 @@
 /**
- * Stage 4: the two code gates.
+ * Stage 4: the three code gates.
  * Gate 1: the quote must resolve to a span in the text; otherwise the candidate is dropped and counted.
  * Gate 2: a Confirmed label must be backed by a specific value; otherwise it is downgraded to Unclear.
+ * Gate 3: the sentence must read as a commitment; a question, a condition, a retraction, an unsure client or
+ *         someone else's site downgrades a specific value to Unclear (see commitment.ts).
  * Also merges duplicate candidates that cover the same decision and the same words.
  */
+import { commitmentProblem } from "./commitment";
 import { isOnlyVague } from "./lexicon";
 import { entryByKey } from "./knowledge";
 import { findNegations, moneyIsSpecific, parseDates, parseMoney } from "./parse";
@@ -120,6 +123,17 @@ export function applyGates(candidates: Candidate[], text: string, opts: GateOpti
           reason = spec.reason;
           log.push({ candidate: name, outcome: "downgraded", reason });
         } else if (!reason) reason = spec.reason;
+      }
+    }
+
+    // Gate 3
+    if (label === "confirmed") {
+      const problem = commitmentProblem(text, span, c.key, !!c.exclusion);
+      if (problem) {
+        label = "unclear";
+        downgrades++;
+        reason = problem;
+        log.push({ candidate: name, outcome: "downgraded", reason: `Gate 3: ${problem}` });
       }
     }
 
