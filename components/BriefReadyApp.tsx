@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { recompute, resolveSpan, entryByKey } from "@/lib/engine/review";
 import type { Point, ProjectType, ReviewMeta, ReviewResult } from "@/lib/engine/types";
+import { describeModelError } from "@/lib/model/errors";
 import { BriefEditor, type Overrides } from "./BriefEditor";
 import { PasteScreen } from "./PasteScreen";
 import { PointsColumns, type AddPointInput } from "./PointsColumns";
@@ -287,10 +288,8 @@ function ModeBanner({ meta }: { meta: ApiMeta }) {
       {meta.modelSkipped === "busy"
         ? "The model is busy (the shared per-minute limit on this deployment is used up), so this draft comes from the rule-based extractor alone. Review again in a minute for the AI-assisted draft."
         : meta.modelError
-          ? /429|rate limit|RESOURCE_EXHAUSTED/i.test(meta.modelError)
-            ? "The model provider rate-limited this call, so this draft comes from the rule-based extractor alone. Review again in a minute."
-            : `The model call failed (${meta.modelError}); this draft comes from the rule-based extractor alone.`
-        : meta.modelAvailable === false
+          ? describeModelError(meta.modelError)
+          : meta.modelAvailable === false
           ? "No model key is configured on this deployment; this draft comes from the rule-based extractor alone. It still never invents a fact."
           : "This draft comes from the rule-based extractor alone."}
     </p>

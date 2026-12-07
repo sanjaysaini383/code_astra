@@ -59,8 +59,13 @@ export async function baselineCandidates(
   return runWithRetry(provider, baselineSystemPrompt(projectType), text, jsonSchema, { ...opts, lenient: true });
 }
 
-/** Delay the server asked for on a rate-limit error (Gemini: "Please retry in 32.7s" or RetryInfo), else 0. */
+/**
+ * How long to wait before retrying. A rate limit (429) waits for the delay the server asked for (Gemini:
+ * "Please retry in 32.7s" or RetryInfo); an overloaded model (503, "high demand") waits a short fixed pause,
+ * because those spikes clear in seconds and an immediate retry usually hits the same spike. Otherwise 0.
+ */
 export function retryDelayMs(message: string): number {
+  if (/\b503\b|UNAVAILABLE|overloaded|high demand/i.test(message)) return 1500;
   if (!/\b429\b|RESOURCE_EXHAUSTED|rate limit|Too Many Requests/i.test(message)) return 0;
   const m = message.match(/retry in (\d+(?:\.\d+)?)s/i) ?? message.match(/"retryDelay":"(\d+(?:\.\d+)?)s"/);
   return m ? Math.ceil(parseFloat(m[1]) * 1000) + 500 : 5000;

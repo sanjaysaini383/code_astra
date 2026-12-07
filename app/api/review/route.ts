@@ -7,6 +7,9 @@ import { clientKey, MAX_REQUEST_CHARS, rateLimited, reserveModelCall } from "@/l
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// The model call can take a 20 s timeout, a short pause and one retry. Without this, a platform with a 10 s
+// function limit would kill the request instead of letting it fall back to code-only.
+export const maxDuration = 60;
 
 const Body = z.object({
   text: z.string().min(1).max(MAX_REQUEST_CHARS),
