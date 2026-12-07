@@ -8,6 +8,7 @@
  *   npx tsx scripts/eval.ts            # all conditions the environment allows
  *   npx tsx scripts/eval.ts --code-only
  *   npx tsx scripts/eval.ts --limit 5
+ *   npx tsx scripts/eval.ts --set eval/heldout.json --out eval/results-heldout.json
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -152,7 +153,10 @@ async function main() {
   const codeOnly = args.includes("--code-only");
   const limitIdx = args.indexOf("--limit");
   const limit = limitIdx >= 0 ? parseInt(args[limitIdx + 1], 10) : Infinity;
-  const set = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/set.json"), "utf8")) as { version: string; items: Item[] };
+  const arg = (flag: string, fallback: string) => (args.indexOf(flag) >= 0 ? args[args.indexOf(flag) + 1] : fallback);
+  const setPath = path.resolve(ROOT, arg("--set", "eval/set.json"));
+  const outPath = path.resolve(ROOT, arg("--out", "eval/results.json"));
+  const set = JSON.parse(fs.readFileSync(setPath, "utf8")) as { version: string; items: Item[] };
   const items = set.items.slice(0, limit);
   const provider: ModelProvider | null = codeOnly ? null : await getProvider();
 
@@ -215,6 +219,7 @@ async function main() {
     runAt: new Date().toISOString(),
     engineVersion: ENGINE_VERSION,
     setVersion: set.version,
+    setFile: path.relative(ROOT, setPath).split(path.sep).join("/"),
     model: provider ? `${provider.name}/${provider.model}` : null,
     set: {
       items: items.length,
@@ -225,7 +230,6 @@ async function main() {
     },
     conditions,
   };
-  const outPath = path.join(ROOT, "eval/results.json");
   // Keep previous model results if this run had no key.
   if (!provider && fs.existsSync(outPath)) {
     try {

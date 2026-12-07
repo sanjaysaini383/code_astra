@@ -1,0 +1,482 @@
+{
+  "version": "1.0",
+  "note": "Held-out set. Written and labelled on 7 Dec 2026 after the engine had been tuned on set.json, and before any engine change made in response to it. The engine was never tuned on these items; sentences that take a value back, make it conditional, ask about it or describe someone else's site are included on purpose because real requests contain them.",
+  "items": [
+    {
+      "id": "ho-001",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "Hi, I run a small bakery in Pune (Crumbs & Co). Need a website - home, about, menu, contact. Maybe a gallery, not sure yet. Budget around 25k. We want it live before Diwali. My cousin's site has an online ordering system but I don't need that right now. Photos I have, text you write please.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "bakery, Pune", "quote": "small bakery in Pune" },
+          { "key": "pages", "value": "Home, About, Menu, Contact", "quote": "home, about, menu, contact" },
+          { "key": "images_owner", "value": "client", "quote": "Photos I have" },
+          { "key": "copy_owner", "value": "freelancer", "quote": "text you write please" }
+        ],
+        "unclear": [
+          { "key": "features", "quote": "Maybe a gallery, not sure yet" },
+          { "key": "budget", "quote": "around 25k" },
+          { "key": "launch_date", "quote": "before Diwali" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "don't need that right now" }
+        ]
+      }
+    },
+    {
+      "id": "ho-002",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "We are Sharma & Associates, a law firm in Lucknow with 4 lawyers. We need a 6-page website: Home, About, Practice Areas, Team, Insights, Contact. Insights is a blog our junior will update himself, so WordPress please. Contact form enquiries should go to our office email. We will give all text by 10 January. Headshots are being shot next week. Budget is Rs 55,000, 40% advance and 60% on going live. Launch by 28 February. Two rounds of revisions is fine. We own the domain sharmalaw.in. Also need Privacy Policy and Disclaimer pages as the Bar Council requires. Should we add a live chat? Your call - tell us if it's worth it.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "law firm, Lucknow", "quote": "law firm in Lucknow" },
+          { "key": "pages", "value": "Home, About, Practice Areas, Team, Insights, Contact", "quote": "Home, About, Practice Areas, Team, Insights, Contact" },
+          { "key": "features", "value": "blog", "quote": "Insights is a blog" },
+          { "key": "platform", "value": "WordPress", "quote": "WordPress please" },
+          { "key": "forms_delivery", "value": "office email", "quote": "go to our office email" },
+          { "key": "copy_owner", "value": "client", "quote": "We will give all text" },
+          { "key": "content_deadline", "value": "10 January", "quote": "by 10 January" },
+          { "key": "images_owner", "value": "client", "quote": "Headshots are being shot next week" },
+          { "key": "budget", "value": "₹55,000", "quote": "Rs 55,000" },
+          { "key": "payment_schedule", "value": "40% advance, 60% on go-live", "quote": "40% advance and 60% on going live" },
+          { "key": "launch_date", "value": "28 February", "quote": "Launch by 28 February" },
+          { "key": "revisions", "value": "2 rounds", "quote": "Two rounds of revisions" },
+          { "key": "domain_hosting", "value": "client owns domain", "quote": "We own the domain sharmalaw.in" },
+          { "key": "legal_pages", "value": "Privacy Policy, Disclaimer", "quote": "Privacy Policy and Disclaimer pages" }
+        ],
+        "unclear": [
+          { "key": "features", "quote": "Should we add a live chat?" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-003",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Bhai ek website bana do mere gym ke liye, Indore mein hai. Jaldi chahiye, budget zyada nahi hai. Membership plans dikhani hai aur WhatsApp button. Photos main bhej dunga.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "gym, Indore", "quote": "gym ke liye, Indore mein" },
+          { "key": "features", "value": "membership plans, WhatsApp button", "quote": "Membership plans dikhani hai aur WhatsApp button" },
+          { "key": "images_owner", "value": "client", "quote": "Photos main bhej dunga" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "Jaldi chahiye" },
+          { "key": "budget", "quote": "budget zyada nahi hai" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-004",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "rich",
+      "text": "We're a coaching institute in Kota (Vector Classes) and want a web app for test management. Users: admin (us), teachers who upload question papers, and students who attempt tests and see scores. Login with phone OTP. Results should be exportable to Excel. Payment via Razorpay for test series. Must work on mobile browsers; no native app for now. We'd prefer React but open to suggestions. Budget 1.8 lakh, split in three milestones. We need it before the April batch, say 20 March. We will hand over the question bank by 15 February. Hosting we'll pay for separately. If budget allows, add a parent login too.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "coaching institute, Kota", "quote": "coaching institute in Kota" },
+          { "key": "users", "value": "admin, teachers, students", "quote": "admin (us), teachers who upload question papers, and students" },
+          { "key": "features", "value": "phone OTP login, Excel export", "quote": "Login with phone OTP" },
+          { "key": "data_integrations", "value": "Razorpay", "quote": "Payment via Razorpay" },
+          { "key": "mobile", "value": "mobile browsers", "quote": "Must work on mobile browsers" },
+          { "key": "budget", "value": "₹1.8 lakh", "quote": "Budget 1.8 lakh" },
+          { "key": "payment_schedule", "value": "3 milestones", "quote": "split in three milestones" },
+          { "key": "launch_date", "value": "20 March", "quote": "say 20 March" },
+          { "key": "content_deadline", "value": "15 February", "quote": "question bank by 15 February" },
+          { "key": "domain_hosting", "value": "client pays hosting", "quote": "Hosting we'll pay for separately" }
+        ],
+        "unclear": [
+          { "key": "platform", "quote": "We'd prefer React but open to suggestions" },
+          { "key": "features", "quote": "If budget allows, add a parent login too" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "no native app for now" }
+        ]
+      }
+    },
+    {
+      "id": "ho-005",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "hey so i need a site for my travel agency (goa trips mostly). my friend's agency has like 15 pages and a booking engine, dont need all that. just home, packages, contact. maybe about us. can you do it in 15k? deadline is 10 jan, no wait, 20 jan, the 10th was the old plan. content i'll send. logo we dont have, can you make one?",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "travel agency", "quote": "travel agency" },
+          { "key": "pages", "value": "Home, Packages, Contact", "quote": "just home, packages, contact" },
+          { "key": "launch_date", "value": "20 January", "quote": "20 jan" },
+          { "key": "copy_owner", "value": "client", "quote": "content i'll send" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "can you do it in 15k?" },
+          { "key": "images_owner", "quote": "logo we dont have, can you make one?" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "dont need all that" }
+        ]
+      }
+    },
+    {
+      "id": "ho-006",
+      "language": "hi",
+      "projectType": "website",
+      "style": "rich",
+      "text": "नमस्कार, मैं सुनीता वर्मा, भोपाल में 'वर्मा टिफिन सर्विस' चलाती हूँ। वेबसाइट चाहिए: होम, मेन्यू, प्लान, संपर्क। ऑर्डर व्हाट्सएप पर आने चाहिए, ऑनलाइन पेमेंट अभी नहीं। मेन्यू की फोटो हमारे पास हैं, टेक्स्ट आप लिख दीजिए। बजट ₹12,000 तय है। 1 फरवरी से पहले चालू हो जाए। डोमेन आप ही ले लीजिए, पैसे हम देंगे। डिज़ाइन घर जैसा, अपनापन वाला हो।",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "tiffin service, Bhopal", "quote": "भोपाल में 'वर्मा टिफिन सर्विस'" },
+          { "key": "pages", "value": "Home, Menu, Plans, Contact", "quote": "होम, मेन्यू, प्लान, संपर्क" },
+          { "key": "forms_delivery", "value": "WhatsApp", "quote": "ऑर्डर व्हाट्सएप पर आने चाहिए" },
+          { "key": "images_owner", "value": "client", "quote": "मेन्यू की फोटो हमारे पास हैं" },
+          { "key": "copy_owner", "value": "freelancer", "quote": "टेक्स्ट आप लिख दीजिए" },
+          { "key": "budget", "value": "₹12,000 fixed", "quote": "बजट ₹12,000 तय है" },
+          { "key": "launch_date", "value": "1 February", "quote": "1 फरवरी से पहले" },
+          { "key": "domain_hosting", "value": "freelancer buys, client pays", "quote": "डोमेन आप ही ले लीजिए, पैसे हम देंगे" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "घर जैसा, अपनापन वाला" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "ऑनलाइन पेमेंट अभी नहीं" }
+        ]
+      }
+    },
+    {
+      "id": "ho-007",
+      "language": "en",
+      "projectType": "brand",
+      "style": "sparse",
+      "text": "Need a logo and visiting card for my new dental clinic in Mysuru. Something clean and trustworthy. Budget 8k max. Need it by 5 Jan for the opening.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "dental clinic, Mysuru", "quote": "dental clinic in Mysuru" },
+          { "key": "brand_deliverables", "value": "logo, visiting card", "quote": "logo and visiting card" },
+          { "key": "budget", "value": "up to ₹8,000", "quote": "8k max" },
+          { "key": "launch_date", "value": "5 January", "quote": "by 5 Jan" }
+        ],
+        "unclear": [
+          { "key": "design_refs", "quote": "clean and trustworthy" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-008",
+      "language": "en",
+      "projectType": "content",
+      "style": "rich",
+      "text": "We're a D2C skincare brand (Mumbai). Need 12 blog posts, 800-1000 words each, SEO-focused, on ingredients and routines. Also 30 Instagram captions a month for 3 months. Our in-house designer handles images. Tone: friendly, science-backed, like Minimalist's blog. Rate: Rs 1,200 per post, captions Rs 150 each. First batch of 4 posts by 20 December. Two revision rounds per piece. Payment monthly, 30 days after invoice. We will share the keyword list. Not sure yet if we need Hindi versions - will confirm after the first batch.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "D2C skincare brand, Mumbai", "quote": "D2C skincare brand (Mumbai)" },
+          { "key": "content_deliverables", "value": "12 blog posts of 800-1000 words; 30 Instagram captions a month for 3 months", "quote": "12 blog posts, 800-1000 words each" },
+          { "key": "images_owner", "value": "client", "quote": "in-house designer handles images" },
+          { "key": "design_refs", "value": "Minimalist's blog", "quote": "like Minimalist's blog" },
+          { "key": "budget", "value": "₹1,200 per post, ₹150 per caption", "quote": "Rs 1,200 per post" },
+          { "key": "launch_date", "value": "20 December (first batch)", "quote": "First batch of 4 posts by 20 December" },
+          { "key": "revisions", "value": "2 rounds per piece", "quote": "Two revision rounds per piece" },
+          { "key": "payment_schedule", "value": "monthly, 30 days after invoice", "quote": "Payment monthly, 30 days after invoice" }
+        ],
+        "unclear": [
+          { "key": "content_deliverables", "quote": "Not sure yet if we need Hindi versions" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-009",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "messy",
+      "text": "Sir mujhe apne school ke liye website chahiye, Rohtak mein hai, classes nursery se 10th tak. Pages: home, about, admissions, gallery, contact. Admission form online bharna ho aur data hamare Google Sheet mein jaye. Agar possible ho to fee payment bhi online. Budget 30-35k socha hai. Session April se start hota hai to March end tak ready chahiye. Photos aur text principal sir denge, 15 Feb tak. Site English aur Hindi dono mein ho. Purani site Wix pe thi, uski zaroorat nahi, naya banao.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "school, Rohtak", "quote": "school ke liye website chahiye, Rohtak mein hai" },
+          { "key": "pages", "value": "Home, About, Admissions, Gallery, Contact", "quote": "home, about, admissions, gallery, contact" },
+          { "key": "features", "value": "online admission form; bilingual English/Hindi", "quote": "Admission form online bharna ho" },
+          { "key": "forms_delivery", "value": "Google Sheet", "quote": "data hamare Google Sheet mein jaye" },
+          { "key": "launch_date", "value": "end of March", "quote": "March end tak ready chahiye" },
+          { "key": "images_owner", "value": "client", "quote": "Photos aur text principal sir denge" },
+          { "key": "copy_owner", "value": "client", "quote": "Photos aur text principal sir denge" },
+          { "key": "content_deadline", "value": "15 February", "quote": "15 Feb tak" }
+        ],
+        "unclear": [
+          { "key": "features", "quote": "Agar possible ho to fee payment bhi online" },
+          { "key": "budget", "quote": "30-35k socha hai" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-010",
+      "language": "en",
+      "projectType": "mobile",
+      "style": "rich",
+      "text": "Looking for a developer for a delivery tracking app for our courier business in Surat (Swift Parcel). Android only for now; iOS maybe in phase 2. Two user types: delivery boys (update status, upload POD photo) and office staff (assign parcels, see live map). Login via phone OTP. Needs to work offline and sync later. Google Maps for tracking. Backend can be Firebase. Budget is 2.5 lakh, 30% advance. Want it in the Play Store by 15 March. Our logo and brand colours exist. We will do the testing with 5 delivery boys before go-live. No customer-facing app needed.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "courier, Surat", "quote": "courier business in Surat" },
+          { "key": "app_platforms", "value": "Android", "quote": "Android only for now" },
+          { "key": "users", "value": "delivery boys, office staff", "quote": "delivery boys (update status, upload POD photo) and office staff" },
+          { "key": "features", "value": "OTP login, offline sync, live map, POD photo upload", "quote": "Login via phone OTP" },
+          { "key": "data_integrations", "value": "Google Maps, Firebase", "quote": "Google Maps for tracking" },
+          { "key": "platform", "value": "Firebase backend", "quote": "Backend can be Firebase" },
+          { "key": "budget", "value": "₹2.5 lakh", "quote": "Budget is 2.5 lakh" },
+          { "key": "payment_schedule", "value": "30% advance", "quote": "30% advance" },
+          { "key": "launch_date", "value": "15 March", "quote": "by 15 March" },
+          { "key": "images_owner", "value": "client", "quote": "Our logo and brand colours exist" },
+          { "key": "acceptance", "value": "tested with 5 delivery boys before go-live", "quote": "testing with 5 delivery boys before go-live" }
+        ],
+        "unclear": [
+          { "key": "app_platforms", "quote": "iOS maybe in phase 2" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "No customer-facing app needed" }
+        ]
+      }
+    },
+    {
+      "id": "ho-011",
+      "language": "en",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Portfolio website for a wedding photographer. Mostly photos, minimal text. Want it to look like studio-a.in. Instagram feed on the home page. Budget not decided - what would you charge?",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "wedding photographer", "quote": "wedding photographer" },
+          { "key": "design_refs", "value": "studio-a.in", "quote": "look like studio-a.in" },
+          { "key": "features", "value": "Instagram feed", "quote": "Instagram feed on the home page" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "Budget not decided" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-012",
+      "language": "hinglish",
+      "projectType": "webapp",
+      "style": "rich",
+      "text": "Hum Jaipur mein ek small NGO chalate hain, donors ko manage karne ke liye ek web portal chahiye. Admin login (2 log), donor list, donation entry with receipt PDF, aur 80G certificate download. Razorpay se online donation bhi. Data export CSV mein. Hosting hamare paas already hai (Hostinger). Budget 60k tak, 50% advance. Launch 30 April tak. Mobile pe bhi theek se chale. Content aur logo hum denge 1 April tak. Pichhle developer ne PHP mein shuru kiya tha, woh code mat use karo, fresh banao. Revisions ke baare mein baad mein baat karte hain.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "NGO, Jaipur", "quote": "Jaipur mein ek small NGO" },
+          { "key": "users", "value": "admin (2)", "quote": "Admin login (2 log)" },
+          { "key": "features", "value": "donor list, donation entry, receipt PDF, 80G download, CSV export", "quote": "donation entry with receipt PDF" },
+          { "key": "data_integrations", "value": "Razorpay", "quote": "Razorpay se online donation" },
+          { "key": "domain_hosting", "value": "client has hosting (Hostinger)", "quote": "Hosting hamare paas already hai (Hostinger)" },
+          { "key": "budget", "value": "up to ₹60,000", "quote": "Budget 60k tak" },
+          { "key": "payment_schedule", "value": "50% advance", "quote": "50% advance" },
+          { "key": "launch_date", "value": "30 April", "quote": "Launch 30 April tak" },
+          { "key": "mobile", "value": "responsive", "quote": "Mobile pe bhi theek se chale" },
+          { "key": "copy_owner", "value": "client", "quote": "Content aur logo hum denge" },
+          { "key": "images_owner", "value": "client", "quote": "Content aur logo hum denge" },
+          { "key": "content_deadline", "value": "1 April", "quote": "1 April tak" }
+        ],
+        "unclear": [
+          { "key": "revisions", "quote": "Revisions ke baare mein baad mein baat karte hain" },
+          { "key": "platform", "quote": "woh code mat use karo, fresh banao" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-013",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "need website for restaurant in Chandigarh, 'The Tandoor House'. pages - home menu gallery reservations contact. reservation form -> email + whatsapp both. menu as pdf is fine. we have photos from a shoot. text will write ourselves. want it before new year eve 31 dec. budget 20k but if you can do 18 even better. wordpress or whatever is easiest for us to edit. also google reviews widget. we had a site on godaddy builder, domain is with godaddy, keep same domain.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "restaurant, Chandigarh", "quote": "restaurant in Chandigarh" },
+          { "key": "pages", "value": "Home, Menu, Gallery, Reservations, Contact", "quote": "home menu gallery reservations contact" },
+          { "key": "features", "value": "reservation form, PDF menu, Google reviews widget", "quote": "reservation form" },
+          { "key": "forms_delivery", "value": "email + WhatsApp", "quote": "email + whatsapp both" },
+          { "key": "images_owner", "value": "client", "quote": "we have photos from a shoot" },
+          { "key": "copy_owner", "value": "client", "quote": "text will write ourselves" },
+          { "key": "launch_date", "value": "31 December", "quote": "31 dec" },
+          { "key": "domain_hosting", "value": "client's GoDaddy domain", "quote": "domain is with godaddy, keep same domain" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "budget 20k but if you can do 18 even better" },
+          { "key": "platform", "quote": "wordpress or whatever is easiest" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-014",
+      "language": "hi",
+      "projectType": "mobile",
+      "style": "sparse",
+      "text": "मुझे अपनी किराना दुकान के लिए एक ऐप चाहिए जिससे ग्राहक ऑर्डर कर सकें। एंड्रॉयड और आईफोन दोनों पर चले। बजट ज़्यादा नहीं है, लगभग 50 हज़ार। कब तक बन जाएगा?",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "kirana store", "quote": "किराना दुकान" },
+          { "key": "app_platforms", "value": "Android and iOS", "quote": "एंड्रॉयड और आईफोन दोनों" },
+          { "key": "features", "value": "customer ordering", "quote": "ग्राहक ऑर्डर कर सकें" }
+        ],
+        "unclear": [
+          { "key": "budget", "quote": "लगभग 50 हज़ार" },
+          { "key": "launch_date", "quote": "कब तक बन जाएगा?" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-015",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "Hello, I'm Dr. Anita Menon, dermatologist, two clinics in Kochi. Website with Home, About, Treatments, Before/After gallery, Blog, Book Appointment, Contact. Appointment requests to my receptionist's email and SMS to the clinic number. Blog I'll write monthly, so give me an editor - WordPress is fine. All copy from me by 25 January; gallery photos are ready (patient consent taken). Mobile first, most patients come from Instagram. Budget 45k; I can pay 50% now. Launch target 1 March. Keep the design like skinlab.com but warmer. Include a privacy policy since we show patient photos. One year of maintenance at a fixed monthly fee - quote it. I don't want a chatbot.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "dermatologist, Kochi", "quote": "dermatologist, two clinics in Kochi" },
+          { "key": "pages", "value": "Home, About, Treatments, Before/After gallery, Blog, Book Appointment, Contact", "quote": "Home, About, Treatments, Before/After gallery, Blog, Book Appointment, Contact" },
+          { "key": "features", "value": "appointment booking, blog", "quote": "Appointment requests" },
+          { "key": "forms_delivery", "value": "receptionist email + SMS to clinic number", "quote": "my receptionist's email and SMS to the clinic number" },
+          { "key": "platform", "value": "WordPress", "quote": "WordPress is fine" },
+          { "key": "copy_owner", "value": "client", "quote": "All copy from me" },
+          { "key": "content_deadline", "value": "25 January", "quote": "by 25 January" },
+          { "key": "images_owner", "value": "client", "quote": "gallery photos are ready" },
+          { "key": "mobile", "value": "mobile first", "quote": "Mobile first" },
+          { "key": "budget", "value": "₹45,000", "quote": "Budget 45k" },
+          { "key": "payment_schedule", "value": "50% now", "quote": "I can pay 50% now" },
+          { "key": "launch_date", "value": "1 March", "quote": "Launch target 1 March" },
+          { "key": "design_refs", "value": "skinlab.com", "quote": "like skinlab.com" },
+          { "key": "legal_pages", "value": "privacy policy", "quote": "Include a privacy policy" },
+          { "key": "maintenance", "value": "1 year, fixed monthly fee", "quote": "One year of maintenance at a fixed monthly fee" }
+        ],
+        "unclear": [],
+        "excluded": [
+          { "key": "features", "quote": "I don't want a chatbot" }
+        ]
+      }
+    },
+    {
+      "id": "ho-016",
+      "language": "hinglish",
+      "projectType": "website",
+      "style": "sparse",
+      "text": "Ek landing page chahiye mere online course ke liye (Excel for beginners). Razorpay payment link lagana hai. Video intro main dunga. Launch next week karna hai, Sunday tak possible hai kya? Budget 5000 se zyada nahi.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "online course", "quote": "online course ke liye (Excel for beginners)" },
+          { "key": "pages", "value": "landing page (1)", "quote": "Ek landing page" },
+          { "key": "features", "value": "Razorpay payment link", "quote": "Razorpay payment link lagana hai" },
+          { "key": "images_owner", "value": "client (video)", "quote": "Video intro main dunga" },
+          { "key": "budget", "value": "up to ₹5,000", "quote": "Budget 5000 se zyada nahi" }
+        ],
+        "unclear": [
+          { "key": "launch_date", "quote": "Sunday tak possible hai kya?" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-017",
+      "language": "en",
+      "projectType": "webapp",
+      "style": "messy",
+      "text": "ok so we run a small clinic chain (3 branches, Nagpur) and want an internal tool for inventory. staff log medicines in/out, low stock alert on whatsapp, monthly report. admin = me. our previous vendor quoted 3 lakh which is crazy, our budget is 1 lakh. should it be a web app or desktop? you decide. timeline flexible, maybe 2 months. data currently in excel, need import. no patient data in this, just stock.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "clinic chain, Nagpur", "quote": "small clinic chain (3 branches, Nagpur)" },
+          { "key": "users", "value": "staff, admin", "quote": "staff log medicines in/out" },
+          { "key": "features", "value": "stock in/out, low-stock WhatsApp alert, monthly report, Excel import", "quote": "low stock alert on whatsapp" },
+          { "key": "budget", "value": "₹1 lakh", "quote": "our budget is 1 lakh" },
+          { "key": "data_integrations", "value": "Excel import", "quote": "data currently in excel, need import" }
+        ],
+        "unclear": [
+          { "key": "platform", "quote": "should it be a web app or desktop?" },
+          { "key": "launch_date", "quote": "timeline flexible, maybe 2 months" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-018",
+      "language": "en",
+      "projectType": "website",
+      "style": "rich",
+      "text": "We are Greenleaf Nursery, Coimbatore. Need an e-commerce site to sell plants: ~120 products, categories, cart, Razorpay, COD option, shipping within Tamil Nadu only. Pages: Home, Shop, Care Guides, About, Contact. Shopify if that's cheaper long term, otherwise WooCommerce - you tell us. Product photos we have; descriptions you write (we'll give notes). Budget 70k for build; plus monthly maintenance, quote separately. Need it live for the Pongal sale, 10 January latest. Payment: 30% advance, 40% on demo, 30% on launch. 3 revision rounds. Domain greenleaf.co.in is ours. Done means orders placed and received at our end correctly.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "plant nursery, Coimbatore", "quote": "Greenleaf Nursery, Coimbatore" },
+          { "key": "features", "value": "e-commerce: ~120 products, categories, cart, COD, Tamil Nadu shipping", "quote": "categories, cart, Razorpay, COD option" },
+          { "key": "data_integrations", "value": "Razorpay", "quote": "Razorpay" },
+          { "key": "pages", "value": "Home, Shop, Care Guides, About, Contact", "quote": "Home, Shop, Care Guides, About, Contact" },
+          { "key": "images_owner", "value": "client", "quote": "Product photos we have" },
+          { "key": "copy_owner", "value": "freelancer", "quote": "descriptions you write" },
+          { "key": "budget", "value": "₹70,000 (build)", "quote": "Budget 70k for build" },
+          { "key": "maintenance", "value": "monthly, quoted separately", "quote": "monthly maintenance, quote separately" },
+          { "key": "launch_date", "value": "10 January", "quote": "10 January latest" },
+          { "key": "payment_schedule", "value": "30% advance, 40% on demo, 30% on launch", "quote": "30% advance, 40% on demo, 30% on launch" },
+          { "key": "revisions", "value": "3 rounds", "quote": "3 revision rounds" },
+          { "key": "domain_hosting", "value": "client owns domain", "quote": "Domain greenleaf.co.in is ours" },
+          { "key": "acceptance", "value": "orders placed and received correctly", "quote": "Done means orders placed and received at our end correctly" }
+        ],
+        "unclear": [
+          { "key": "platform", "quote": "Shopify if that's cheaper long term, otherwise WooCommerce" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-019",
+      "language": "hinglish",
+      "projectType": "brand",
+      "style": "rich",
+      "text": "Mera naam Farhan, Hyderabad mein 'Zaiqa' naam se biryani cloud kitchen start kar raha hoon. Chahiye: logo, menu card design, packaging sticker, Instagram ke liye 10 post templates. Colours red aur gold, font thoda royal type. Reference: Behrouz ka branding pasand hai. Budget 15k, aadha abhi aadha delivery pe. Launch 26 January ko hai to sab kuch 20 January tak chahiye. Final files AI aur PNG dono mein. 2 baar changes free hone chahiye. Naam final hai, tagline aap suggest karo.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "biryani cloud kitchen, Hyderabad", "quote": "Hyderabad mein 'Zaiqa' naam se biryani cloud kitchen" },
+          { "key": "brand_deliverables", "value": "logo, menu card, packaging sticker, 10 Instagram templates; AI + PNG files", "quote": "logo, menu card design, packaging sticker, Instagram ke liye 10 post templates" },
+          { "key": "design_refs", "value": "Behrouz branding; red and gold", "quote": "Behrouz ka branding pasand hai" },
+          { "key": "budget", "value": "₹15,000", "quote": "Budget 15k" },
+          { "key": "payment_schedule", "value": "50% now, 50% on delivery", "quote": "aadha abhi aadha delivery pe" },
+          { "key": "launch_date", "value": "20 January", "quote": "sab kuch 20 January tak chahiye" },
+          { "key": "revisions", "value": "2 rounds", "quote": "2 baar changes free" }
+        ],
+        "unclear": [
+          { "key": "copy_owner", "quote": "tagline aap suggest karo" }
+        ],
+        "excluded": []
+      }
+    },
+    {
+      "id": "ho-020",
+      "language": "en",
+      "projectType": "website",
+      "style": "messy",
+      "text": "Hi, saw your profile. We're an interior design studio in Bengaluru, 2 partners. Site needed: home, projects (filterable by type), about, contact. Project photos we have, around 40 high-res. Text - can you write it? we're bad at it. Budget: we were quoted 35k by someone else but they vanished; we can do 30k. Timeline: ideally before 15 Feb when we have a client event, but not a hard deadline. Platform: no preference. Domain: we'll buy, you tell us which. Just don't make it look like a template. And no popups please.",
+      "gold": {
+        "confirmed": [
+          { "key": "business", "value": "interior design studio, Bengaluru", "quote": "interior design studio in Bengaluru" },
+          { "key": "pages", "value": "Home, Projects, About, Contact", "quote": "home, projects (filterable by type), about, contact" },
+          { "key": "features", "value": "filterable projects", "quote": "filterable by type" },
+          { "key": "images_owner", "value": "client", "quote": "Project photos we have" },
+          { "key": "budget", "value": "₹30,000", "quote": "we can do 30k" },
+          { "key": "domain_hosting", "value": "client buys domain", "quote": "Domain: we'll buy" }
+        ],
+        "unclear": [
+          { "key": "copy_owner", "quote": "can you write it?" },
+          { "key": "launch_date", "quote": "ideally before 15 Feb" },
+          { "key": "platform", "quote": "Platform: no preference" },
+          { "key": "design_refs", "quote": "don't make it look like a template" }
+        ],
+        "excluded": [
+          { "key": "features", "quote": "no popups please" }
+        ]
+      }
+    }
+  ]
+}
