@@ -3,7 +3,7 @@ import { z } from "zod";
 import { detectLanguage, maskPII, review } from "@/lib/engine/review";
 import type { Candidate } from "@/lib/engine/types";
 import { extractCandidates, getProvider, MODEL_OUTPUT_JSON_SCHEMA } from "@/lib/model";
-import { clientKey, MAX_REQUEST_CHARS, rateLimited } from "@/lib/server/limits";
+import { clientKey, MAX_REQUEST_CHARS, rateLimited, reserveModelCall } from "@/lib/server/limits";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,9 +35,13 @@ export async function POST(req: Request) {
   let modelCandidates: Candidate[] | undefined;
   let modelName: string | undefined;
   let modelError: string | undefined;
+  let modelSkipped: "busy" | undefined;
   let modelMs = 0;
   const provider = body.useModel === false ? null : await getProvider();
-  if (provider) {
+  if (provider && !reserveModelCall()) {
+    // The shared model budget for this minute is spent. Code-only output, and the UI says why.
+    modelSkipped = "busy";
+  } else if (provider) {
     const { masked } = maskPII(text);
     const result = await extractCandidates(provider, masked, projectType, language, MODEL_OUTPUT_JSON_SCHEMA);
     modelMs = result.ms;
@@ -52,6 +56,6 @@ export async function POST(req: Request) {
   const out = review(text, { projectType, language, modelCandidates, modelName });
   return NextResponse.json({
     ...out,
-    meta: { ...out.meta, modelError: modelError ?? null, modelMs, modelAvailable: !!provider },
+    meta: { ...out.meta, modelError: modelError ?? null, modelSkipped: modelSkipped ?? null, modelMs, modelAvailable: !!provider },
   });
 }

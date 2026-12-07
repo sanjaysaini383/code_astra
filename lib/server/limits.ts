@@ -2,6 +2,29 @@
 
 export const MAX_REQUEST_CHARS = Number(process.env.MAX_REQUEST_CHARS) || 6000;
 export const RATE_LIMIT_PER_MINUTE = Number(process.env.RATE_LIMIT_PER_MINUTE) || 20;
+/**
+ * Model calls allowed per minute across every user of this instance. Gemini's free tier allows 15 requests a
+ * minute per key; the per-IP limit above does not protect that, so two people clicking through samples would
+ * exhaust the key and every later review would silently fall back to code-only. Reserve below the quota and
+ * tell the user when the model was skipped.
+ */
+export const MODEL_CALLS_PER_MINUTE = Number(process.env.MODEL_CALLS_PER_MINUTE) || 10;
+
+const modelCalls: number[] = [];
+
+/** Reserve one model call in the shared per-minute budget. False means run code-only and say so. */
+export function reserveModelCall(now = Date.now()): boolean {
+  const windowStart = now - 60_000;
+  while (modelCalls.length && modelCalls[0] <= windowStart) modelCalls.shift();
+  if (modelCalls.length >= MODEL_CALLS_PER_MINUTE) return false;
+  modelCalls.push(now);
+  return true;
+}
+
+/** Test hook. */
+export function resetModelBudget(): void {
+  modelCalls.length = 0;
+}
 
 const hits = new Map<string, number[]>();
 

@@ -19,6 +19,8 @@ interface ApiMeta extends ReviewMeta {
   modelError?: string | null;
   modelMs?: number;
   modelAvailable?: boolean;
+  /** "busy" when the shared per-minute model budget was spent and the review ran code-only. */
+  modelSkipped?: "busy" | null;
 }
 interface Saved {
   text: string;
@@ -274,7 +276,7 @@ function ModeBanner({ meta }: { meta: ApiMeta }) {
   if (meta.mode === "model") {
     return (
       <p className="no-print enter mb-3 text-xs text-muted" style={{ "--i": 1 } as React.CSSProperties}>
-        AI-assisted draft using {meta.model}. The model only proposed candidates; every point above passed the provenance and specificity gates
+        AI-assisted draft using {meta.model}. The model only proposed candidates; every point above passed the provenance, specificity and commitment gates
         {meta.drops || meta.downgrades ? ` (${meta.drops} dropped, ${meta.downgrades} downgraded)` : ""}. Check before you send.
       </p>
     );
@@ -282,8 +284,12 @@ function ModeBanner({ meta }: { meta: ApiMeta }) {
   return (
     <p className="no-print enter mb-3 text-xs text-ink border border-line bg-stone rounded-sm px-2.5 py-2" style={{ "--i": 1 } as React.CSSProperties}>
       <strong>Code-only mode.</strong>{" "}
-      {meta.modelError
-        ? `The model call failed (${meta.modelError}); this draft comes from the rule-based extractor alone.`
+      {meta.modelSkipped === "busy"
+        ? "The model is busy (the shared per-minute limit on this deployment is used up), so this draft comes from the rule-based extractor alone. Review again in a minute for the AI-assisted draft."
+        : meta.modelError
+          ? /429|rate limit|RESOURCE_EXHAUSTED/i.test(meta.modelError)
+            ? "The model provider rate-limited this call, so this draft comes from the rule-based extractor alone. Review again in a minute."
+            : `The model call failed (${meta.modelError}); this draft comes from the rule-based extractor alone.`
         : meta.modelAvailable === false
           ? "No model key is configured on this deployment; this draft comes from the rule-based extractor alone. It still never invents a fact."
           : "This draft comes from the rule-based extractor alone."}
