@@ -12,7 +12,7 @@
 2. Request pane with span highlights linked to the point cards; click a highlight to find its point.
 3. Code-only extraction that works with no model key: money (15k, 1.5L, ₹25,000 fixed, ranges, ceilings), dates (absolute with year inference, relative, Hinglish, festivals, start-date and content-deadline context), URLs, page lists, named and hedged features, exclusions ("no blog", "login nahi chahiye", Devanagari), responsibilities for text and images, business and city, platform, users and roles, integrations, app platforms, brand and content deliverables, legal pages, revisions, payment terms, maintenance, mobile expectations, and a 98-term lexicon of vague words.
 4. Optional model stage (Gemini 3.5 Flash Lite, or any OpenAI-compatible endpoint) behind a provider adapter with a JSON schema, temperature 0, timeout and one retry. The model only proposes candidates.
-5. Two gates on every candidate: provenance (the quote must resolve in the request: exact, normalised or fuzzy at 85 percent or better; the quote is replaced with the real substring) and specificity (currency and no hedge for budgets, absolute non-start dates for launch, a negation for exclusions, vague-only values downgraded). Drops and downgrades are logged and visible in the UI.
+5. Three gates on every candidate: provenance (the quote must resolve in the request: exact, normalised or fuzzy at 85 percent or better; the quote is replaced with the real substring) and specificity (currency and no hedge for budgets, absolute non-start dates for launch, a negation for exclusions, vague-only values downgraded) and commitment (a specific value the client asked about, made conditional, took back, was unsure of, or attributed to someone else's site is downgraded to Unclear). Drops and downgrades are logged and visible in the UI.
 6. PII masking before the model call (emails, phone numbers, greeted and signed names) with an offset table that restores every span to the original text.
 7. Decision Map of 23 decisions in 6 groups, filtered by project type; anything untouched is listed as Missing.
 8. Questions: one per undecided decision, ranked by what it blocks, capped at 7 for a first message with "show all", rendered for WhatsApp, email and Markdown, with a Hinglish variant, and one-click copy.
@@ -22,7 +22,9 @@
 12. "How it works" page (six stages, the three labels, the Decision Map) and "Trust" page (evaluation results from `eval/results.json`).
 13. API: `POST /api/review` (Zod-validated, size cap, per-IP rate limit, code-only fallback when the model fails) and `GET /api/health`.
 14. Evaluation: a 40-request hand-labelled set (22 English, 12 Hinglish, 6 Hindi; 5 project types; 308 labelled points) and a harness that measures invented-fact rate, quote hallucination rate, recall, label accuracy and exclusions caught for code-only, engine-with-model and a naive one-shot baseline.
-15. 53 unit tests (masking, span resolution, parsers, gates, merge and re-filing rules, full review, edits, Hinglish and Hindi).
+15. 74 unit tests (masking, span resolution, parsers, gates, commitment, merge and re-filing rules, request limits, full review, edits, Hinglish and Hindi).
+16. A held-out evaluation set of 20 requests the engine was never tuned on, reported beside the development set on the Trust page.
+17. A shared per-minute model budget on the server (default 10 calls, below Gemini's free-tier 15) so several users at once cannot exhaust the key; when the budget is spent the review runs code-only and the banner says so.
 
 ## Technology and implementation details
 
@@ -32,20 +34,20 @@
 - **Span resolution:** exact match with word boundaries, then a normalised match (case, quotes, dashes, whitespace) using an index map back to the original offsets, then fuzzy token windows scored with Levenshtein similarity at a 0.85 threshold. The resolved substring replaces the model's quote, so a quote in the UI is always text the client wrote.
 - **Knowledge as data:** `decision-map.json` (23 decisions: group, project types, what it blocks, reason, question) and `lexicon.json` (98 vague terms in English, Hinglish and Devanagari with category, reason and question). Both are versioned and the version is stamped on every review.
 - **Model adapter:** provider interface with Gemini and OpenAI-compatible implementations; JSON schema enforced through `responseJsonSchema` (Gemini) or `json_object` mode; output validated with Zod; unknown keys kept with a null key rather than mapped to something plausible.
-- **Safety and limits:** request cap 6,000 characters; 20 requests per minute per IP; model timeout 20 s with one retry; if the model fails the review is still returned in code-only mode with a visible banner.
-- **Evaluation:** `scripts/eval.ts` runs the set and writes `eval/results.json`, which the Trust page renders at build time.
+- **Safety and limits:** request cap 6,000 characters; 20 requests per minute per IP; a shared budget of 10 model calls per minute per instance (below Gemini's free-tier 15); model timeout 20 s with one retry; if the model fails or the budget is spent the review is still returned in code-only mode with a banner that says why.
+- **Evaluation:** `scripts/eval.ts` runs a labelled set and writes results JSON that the Trust page renders at build time. Two sets: a 40-request development set the extractor was tuned on, and a 20-request held-out set it never saw.
 
-Results on the 40-request set, run on 6 Dec 2026 with Gemini 3.5 Flash Lite:
+Results run on 7 Dec 2026 with Gemini 3.5 Flash Lite:
 
-| Measure | Naive one-shot prompt | Engine, code-only | Engine + Gemini |
-| --- | --- | --- | --- |
-| Invented-fact rate | 28.9% | 0.6% | 1.9% |
-| Quote hallucination rate | 43.4% | 0% | 0% |
-| Recall of stated decisions | 99.0% | 82.6% | 93.0% |
-| Label accuracy | 76.6% | 84.7% | 94.2% |
-| Exclusions caught | 0 of 10 | 10 of 10 | 10 of 10 |
+| Measure | Naive prompt, dev | Code-only, dev | Engine + Gemini, dev | Naive prompt, held-out | Code-only, held-out | Engine + Gemini, held-out |
+| --- | --- | --- | --- | --- | --- | --- |
+| Invented-fact rate | 28.0% | 0.6% | 1.4% | 16.5% | 1.1% | 1.5% |
+| Quote hallucination rate | 49.4% | 0% | 0% | 47.4% | 0% | 0% |
+| Recall of stated decisions | 99.0% | 82.5% | 92.0% | 97.4% | 51.7% | 74.8% |
+| Label accuracy | 78.1% | 84.7% | 93.8% | 85.4% | 53.4% | 77.0% |
+| Exclusions caught | 0 of 10 | 10 of 10 | 10 of 10 | 0 of 7 | 2 of 7 | 5 of 7 |
 
-The naive prompt finds almost everything but marks 81 unsettled decisions as Confirmed. With the engine, every quote is real and the model lifts recall from 83 to 93 percent. The four invented points with the model on are real client statements under a neighbouring decision or missing from the labels, not made-up values.
+The naive prompt finds almost everything but states unsettled decisions as fact (77 on the development set, 29 on the held-out set). With the engine, every quote is real on both sets and the invented-fact rate stays under 1.5%. The held-out set is the honest number: before the commitment gate it showed 6.0% invented facts in code-only mode (a date the client took back, a friend's page count, an old site's platform, a soft deadline); the gate was built from probe sentences, not from the set, and brought it to 1.1% without moving the development numbers. Held-out recall (52% code-only, 75% with the model) is the true size of the extractor's phrasing coverage and is the Round 3 extractor target.
 
 ## Changes from the original plan
 

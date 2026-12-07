@@ -1,0 +1,526 @@
+{
+  "version": 1,
+  "runAt": "2026-12-07T04:16:06.382Z",
+  "engineVersion": "0.2.0",
+  "setVersion": "1.0",
+  "setFile": "eval/heldout.json",
+  "model": "gemini/gemini-3.5-flash-lite",
+  "set": {
+    "items": 20,
+    "byLanguage": {
+      "en": 13,
+      "hinglish": 5,
+      "hi": 2
+    },
+    "byProjectType": {
+      "website": 12,
+      "webapp": 3,
+      "brand": 2,
+      "content": 1,
+      "mobile": 2
+    },
+    "byStyle": {
+      "messy": 6,
+      "rich": 9,
+      "sparse": 5
+    },
+    "goldPoints": 190
+  },
+  "conditions": {
+    "codeOnly": {
+      "label": "Engine, code-only (no model)",
+      "metrics": {
+        "items": 20,
+        "confirmedOutput": 91,
+        "inventedFacts": 1,
+        "inventedFactRate": 0.01098901098901099,
+        "quotedPoints": 152,
+        "badQuotes": 0,
+        "quoteHallucinationRate": 0,
+        "goldConfirmed": 151,
+        "recalledConfirmed": 78,
+        "deliverableRecall": 0.5165562913907285,
+        "goldLabelled": 178,
+        "correctLabels": 95,
+        "labelAccuracy": 0.5337078651685393,
+        "goldExcluded": 7,
+        "recalledExcluded": 2,
+        "excludedRecall": 0.2857142857142857,
+        "avgMs": 10
+      },
+      "perItem": {
+        "ho-001": {
+          "confirmed": 3,
+          "unclear": 4,
+          "missing": 12,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-002": {
+          "confirmed": 12,
+          "unclear": 3,
+          "missing": 6,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-003": {
+          "confirmed": 3,
+          "unclear": 2,
+          "missing": 13,
+          "invented": 1,
+          "badQuotes": 0
+        },
+        "ho-004": {
+          "confirmed": 9,
+          "unclear": 5,
+          "missing": 10,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-005": {
+          "confirmed": 1,
+          "unclear": 5,
+          "missing": 13,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-006": {
+          "confirmed": 2,
+          "unclear": 0,
+          "missing": 17,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-007": {
+          "confirmed": 3,
+          "unclear": 2,
+          "missing": 5,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-008": {
+          "confirmed": 7,
+          "unclear": 3,
+          "missing": 4,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-009": {
+          "confirmed": 4,
+          "unclear": 2,
+          "missing": 12,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-010": {
+          "confirmed": 7,
+          "unclear": 3,
+          "missing": 7,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-011": {
+          "confirmed": 3,
+          "unclear": 2,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-012": {
+          "confirmed": 9,
+          "unclear": 3,
+          "missing": 9,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-013": {
+          "confirmed": 4,
+          "unclear": 4,
+          "missing": 11,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-014": {
+          "confirmed": 1,
+          "unclear": 0,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-015": {
+          "confirmed": 11,
+          "unclear": 1,
+          "missing": 11,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-016": {
+          "confirmed": 1,
+          "unclear": 3,
+          "missing": 15,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-017": {
+          "confirmed": 2,
+          "unclear": 3,
+          "missing": 15,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-018": {
+          "confirmed": 7,
+          "unclear": 5,
+          "missing": 8,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-019": {
+          "confirmed": 3,
+          "unclear": 5,
+          "missing": 6,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-020": {
+          "confirmed": 1,
+          "unclear": 4,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        }
+      },
+      "modelErrors": 0
+    },
+    "engineModel": {
+      "label": "Engine with gemini-3.5-flash-lite candidates",
+      "metrics": {
+        "items": 20,
+        "confirmedOutput": 135,
+        "inventedFacts": 2,
+        "inventedFactRate": 0.014814814814814815,
+        "quotedPoints": 222,
+        "badQuotes": 0,
+        "quoteHallucinationRate": 0,
+        "goldConfirmed": 151,
+        "recalledConfirmed": 113,
+        "deliverableRecall": 0.7483443708609272,
+        "goldLabelled": 178,
+        "correctLabels": 137,
+        "labelAccuracy": 0.7696629213483146,
+        "goldExcluded": 7,
+        "recalledExcluded": 5,
+        "excludedRecall": 0.7142857142857143,
+        "avgMs": 1986
+      },
+      "perItem": {
+        "ho-001": {
+          "confirmed": 5,
+          "unclear": 4,
+          "missing": 11,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-002": {
+          "confirmed": 14,
+          "unclear": 3,
+          "missing": 5,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-003": {
+          "confirmed": 4,
+          "unclear": 2,
+          "missing": 12,
+          "invented": 1,
+          "badQuotes": 0
+        },
+        "ho-004": {
+          "confirmed": 11,
+          "unclear": 7,
+          "missing": 9,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-005": {
+          "confirmed": 2,
+          "unclear": 7,
+          "missing": 11,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-006": {
+          "confirmed": 7,
+          "unclear": 2,
+          "missing": 10,
+          "invented": 1,
+          "badQuotes": 0
+        },
+        "ho-007": {
+          "confirmed": 3,
+          "unclear": 2,
+          "missing": 5,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-008": {
+          "confirmed": 8,
+          "unclear": 3,
+          "missing": 3,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-009": {
+          "confirmed": 7,
+          "unclear": 5,
+          "missing": 8,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-010": {
+          "confirmed": 10,
+          "unclear": 4,
+          "missing": 6,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-011": {
+          "confirmed": 3,
+          "unclear": 2,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-012": {
+          "confirmed": 13,
+          "unclear": 5,
+          "missing": 6,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-013": {
+          "confirmed": 9,
+          "unclear": 4,
+          "missing": 8,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-014": {
+          "confirmed": 2,
+          "unclear": 2,
+          "missing": 11,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-015": {
+          "confirmed": 18,
+          "unclear": 1,
+          "missing": 4,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-016": {
+          "confirmed": 1,
+          "unclear": 4,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-017": {
+          "confirmed": 5,
+          "unclear": 4,
+          "missing": 14,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-018": {
+          "confirmed": 9,
+          "unclear": 7,
+          "missing": 5,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-019": {
+          "confirmed": 5,
+          "unclear": 7,
+          "missing": 2,
+          "invented": 0,
+          "badQuotes": 0
+        },
+        "ho-020": {
+          "confirmed": 4,
+          "unclear": 7,
+          "missing": 9,
+          "invented": 0,
+          "badQuotes": 0
+        }
+      },
+      "modelErrors": 0
+    },
+    "baseline": {
+      "label": "One-shot gemini-3.5-flash-lite prompt, raw output",
+      "metrics": {
+        "items": 20,
+        "confirmedOutput": 176,
+        "inventedFacts": 29,
+        "inventedFactRate": 0.16477272727272727,
+        "quotedPoints": 333,
+        "badQuotes": 158,
+        "quoteHallucinationRate": 0.4744744744744745,
+        "goldConfirmed": 151,
+        "recalledConfirmed": 147,
+        "deliverableRecall": 0.9735099337748344,
+        "goldLabelled": 178,
+        "correctLabels": 152,
+        "labelAccuracy": 0.8539325842696629,
+        "goldExcluded": 7,
+        "recalledExcluded": 0,
+        "excludedRecall": 0,
+        "avgMs": 15867
+      },
+      "perItem": {
+        "ho-001": {
+          "confirmed": 7,
+          "unclear": 11,
+          "missing": 0,
+          "invented": 3,
+          "badQuotes": 12
+        },
+        "ho-002": {
+          "confirmed": 14,
+          "unclear": 4,
+          "missing": 0,
+          "invented": 0,
+          "badQuotes": 6
+        },
+        "ho-003": {
+          "confirmed": 6,
+          "unclear": 12,
+          "missing": 0,
+          "invented": 3,
+          "badQuotes": 12
+        },
+        "ho-004": {
+          "confirmed": 11,
+          "unclear": 8,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 9
+        },
+        "ho-005": {
+          "confirmed": 6,
+          "unclear": 12,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 10
+        },
+        "ho-006": {
+          "confirmed": 10,
+          "unclear": 8,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 0
+        },
+        "ho-007": {
+          "confirmed": 5,
+          "unclear": 5,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 5
+        },
+        "ho-008": {
+          "confirmed": 8,
+          "unclear": 2,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 3
+        },
+        "ho-009": {
+          "confirmed": 9,
+          "unclear": 9,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 9
+        },
+        "ho-010": {
+          "confirmed": 11,
+          "unclear": 4,
+          "missing": 0,
+          "invented": 0,
+          "badQuotes": 6
+        },
+        "ho-011": {
+          "confirmed": 3,
+          "unclear": 15,
+          "missing": 0,
+          "invented": 0,
+          "badQuotes": 14
+        },
+        "ho-012": {
+          "confirmed": 13,
+          "unclear": 6,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 5
+        },
+        "ho-013": {
+          "confirmed": 10,
+          "unclear": 8,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 9
+        },
+        "ho-014": {
+          "confirmed": 4,
+          "unclear": 11,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 14
+        },
+        "ho-015": {
+          "confirmed": 15,
+          "unclear": 3,
+          "missing": 0,
+          "invented": 0,
+          "badQuotes": 3
+        },
+        "ho-016": {
+          "confirmed": 5,
+          "unclear": 13,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 12
+        },
+        "ho-017": {
+          "confirmed": 7,
+          "unclear": 12,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 14
+        },
+        "ho-018": {
+          "confirmed": 13,
+          "unclear": 5,
+          "missing": 0,
+          "invented": 1,
+          "badQuotes": 5
+        },
+        "ho-019": {
+          "confirmed": 9,
+          "unclear": 1,
+          "missing": 0,
+          "invented": 2,
+          "badQuotes": 1
+        },
+        "ho-020": {
+          "confirmed": 10,
+          "unclear": 8,
+          "missing": 0,
+          "invented": 4,
+          "badQuotes": 9
+        }
+      },
+      "modelErrors": 0
+    }
+  }
+}

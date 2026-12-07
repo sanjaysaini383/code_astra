@@ -27,7 +27,7 @@ Built solo by team **skrangers** (Sanjay Kumar Saini, IIT Kharagpur) for **CodeA
 | 1. Mask | Emails, phone numbers and greeted or signed names become `[EMAIL_1]`, `[PHONE_1]`, `[NAME_1]` tokens before any model sees the text. An offset table restores spans to the original. | `lib/engine/mask.ts` |
 | 2. Code extraction | Rule-based parsers read money (15k, 1.5L, ₹25,000 fixed, ranges), dates (absolute with year inference, relative, Hinglish, festivals, start-date context, content-deadline context), URLs, page lists, named and hedged features, exclusions, responsibilities, business, platform, users, integrations, app platforms, brand and content deliverables, legal pages, revisions, payment terms, maintenance, mobile. A lexicon of 98 vague terms (EN, Hinglish, Devanagari) marks taste, speed, cost and quantity words. | `lib/engine/parse.ts`, `codeExtract.ts`, `lexicon.ts`, `lib/data/*.json` |
 | 3. Model candidates | Optional. Gemini 3.5 Flash Lite (or any OpenAI-compatible endpoint) proposes further points as JSON with verbatim quotes, at temperature 0, behind a provider adapter. It can neither write the brief nor label anything Missing. | `lib/model/` |
-| 4. Gates | Gate 1: the quote must resolve in the request (exact, then normalised with an index map, then fuzzy token windows at Levenshtein similarity ≥ 0.85); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific (currency and no hedge for budgets, absolute non-start date for launch, a negation for exclusions, no vague-only values). Failures are downgraded or dropped and logged. | `lib/engine/gates.ts`, `span.ts` |
+| 4. Gates | Gate 1: the quote must resolve in the request (exact, then normalised with an index map, then fuzzy token windows at Levenshtein similarity ≥ 0.85); the quote is replaced by the real substring. Gate 2: a Confirmed value must be specific (currency and no hedge for budgets, absolute non-start date for launch, a negation for exclusions, no vague-only values). Gate 3: the sentence must read as a commitment; a value the client asked about, made conditional, took back, was unsure of, or attributed to someone else's site is downgraded. Failures are downgraded or dropped and logged. | `lib/engine/gates.ts`, `commitment.ts`, `span.ts` |
 | 5. Decision Map diff | 23 decisions in 6 groups, filtered by project type. Anything untouched is Missing. Each Unclear or Missing decision becomes one ranked question. | `lib/engine/missing.ts`, `questions.ts`, `lib/data/decision-map.json` |
 | 6. Assemble | Brief, summary, checklist and Markdown are built in code from Confirmed points only. | `lib/engine/assemble.ts` |
 
@@ -35,23 +35,43 @@ The engine (`lib/engine/review.ts`) is pure TypeScript with no I/O. The same cod
 
 ## Measured
 
-Run `npm run eval`. Results land in `eval/results.json` and are shown on the `/trust` page. The set has 40 hand-labelled requests (22 English, 12 Hinglish, 6 Hindi; 26 website, 6 web app, 4 mobile, 2 brand, 2 content; 308 labelled points). Run on 6 Dec 2026 with `gemini-3.5-flash-lite`:
+There are two hand-labelled sets, and the second one is the number to trust.
+
+- **Development set** (`eval/set.json`): 40 requests (22 English, 12 Hinglish, 6 Hindi; 26 website, 6 web app, 4 mobile, 2 brand, 2 content; 308 labelled points). Labelled by hand, then used to improve the extractor, so its engine numbers are an in-sample ceiling.
+- **Held-out set** (`eval/heldout.json`): 20 requests (13 English, 5 Hinglish, 2 Hindi; 5 project types; 190 labelled points). Written and labelled on 7 Dec 2026 after tuning stopped and never used to change a rule. It deliberately contains what tidy sets leave out: a value taken back a clause later, a question instead of a decision, a condition, a soft deadline, someone else's site.
+
+Run `npm run eval` and `npm run eval:heldout`. Results land in `eval/results.json` and `eval/results-heldout.json` and are shown on the `/trust` page. Both run on 7 Dec 2026 with `gemini-3.5-flash-lite`.
+
+**Development set**
 
 | Measure | Naive one-shot prompt | Engine, code-only | Engine + Gemini candidates |
 | --- | --- | --- | --- |
-| Invented-fact rate (Confirmed points the client never settled) | 28.9% (81 of 280) | 0.6% (1 of 181) | 1.9% (4 of 216) |
-| Quote hallucination rate (quotes not in the request) | 43.4% (296 of 682) | 0.0% (0 of 294) | 0.0% (0 of 356) |
-| Recall of stated decisions | 99.0% | 82.6% | 93.0% |
-| Label accuracy | 76.6% | 84.7% | 94.2% |
-| Exclusions caught | 0% (0 of 10) | 100% (10 of 10) | 100% (10 of 10) |
-| Time per request | 3.4 s | 15 ms | 2.4 s |
+| Invented-fact rate (Confirmed points the client never settled) | 28.0% (77 of 275) | 0.6% (1 of 179) | 1.4% (3 of 209) |
+| Quote hallucination rate (quotes not in the request) | 49.4% (337 of 682) | 0.0% (0 of 294) | 0.0% (0 of 352) |
+| Recall of stated decisions | 99.0% (198 of 200) | 82.5% (165 of 200) | 92.0% (184 of 200) |
+| Label accuracy | 78.1% (214 of 274) | 84.7% (232 of 274) | 93.8% (257 of 274) |
+| Exclusions caught | 0 of 10 | 10 of 10 | 10 of 10 |
+| Time per request | 2.7 s | 7 ms | 1.8 s |
+
+**Held-out set**
+
+| Measure | Naive one-shot prompt | Engine, code-only | Engine + Gemini candidates |
+| --- | --- | --- | --- |
+| Invented-fact rate | 16.5% (29 of 176) | 1.1% (1 of 91) | 1.5% (2 of 135) |
+| Quote hallucination rate | 47.4% (158 of 333) | 0.0% (0 of 152) | 0.0% (0 of 222) |
+| Recall of stated decisions | 97.4% (147 of 151) | 51.7% (78 of 151) | 74.8% (113 of 151) |
+| Label accuracy | 85.4% (152 of 178) | 53.4% (95 of 178) | 77.0% (137 of 178) |
+| Exclusions caught | 0 of 7 | 2 of 7 | 5 of 7 |
+| Time per request | 15.9 s (includes rate-limit waits) | 10 ms | 2.0 s |
 
 How to read it:
 
-- The naive prompt asks the model to write the brief directly and takes its output as-is. It finds almost everything, but marks 81 unsettled decisions as Confirmed and gives quotes that are empty or not in the request more than two fifths of the time. It was not asked for exclusions as a separate field, so its 0% there reflects the prompt more than the model.
-- The gates keep quote hallucination at zero with the model on, and the model lifts recall from 83% to 93% and label accuracy from 85% to 94%.
-- None of the four invented points with the model on is a made-up value. One is the disputed contact-form label that code-only also has. One is a forms-delivery email the client did write ("mail karo anil.ca@example.com") that the labeller did not list. Two are real quoted statements filed under a neighbouring decision: "menu aur location" as features rather than pages, and "classes 1 to 12" as pages. Earlier runs also re-filed the code extractor's words under a second decision and let a masked placeholder through as a value; both are now caught (a model point that repeats the code's words under another decision is dropped, and tokens in values are restored to the client's words).
-- The engine was tuned against this set after the labels were written, so all engine numbers are in-sample. The model is not fully deterministic at temperature 0, so a re-run can move the model columns by a point or two.
+- The naive prompt asks the model to write the brief directly and takes its output as-is. It finds almost everything, but marks 77 unsettled decisions on the development set and 29 on the held-out set as Confirmed, and gives quotes that are empty or not in the request about half the time. It was not asked for exclusions as a separate field, so its zero there reflects the prompt more than the model.
+- The gates keep quote hallucination at zero in every run, and the model lifts recall and label accuracy on both sets without lifting the invented-fact rate above 1.5%.
+- **The held-out set is why gate 3 exists.** Before it, the code-only engine showed 6.0% invented facts there: "deadline is 10 jan, no wait, 20 jan", "my friend's agency has like 15 pages", "Purani site Wix pe thi", "ideally before 15 Feb ... not a hard deadline" and "can you write it?" all came out Confirmed. The commitment gate was written from eleven probe sentences, not from this set, then measured on it: 6.0% fell to 1.1% and the development set did not move.
+- The held-out recall gap (52% code-only against 83% in-sample) is the honest size of the extractor's phrasing coverage. The misses cluster in three places: budgets written without a currency sign ("Budget 45k", "8k max"), Hindi phrasings the parsers have not seen, and who-supplies-what sentences ("Photos I have", "text you write please"). That is the Round 3 extractor work, to be measured on a third fresh set, not on this one.
+- The remaining invented points are not made-up values. Development set, model on: the disputed contact-form label, a forms-delivery email the client did write that the labeller did not list, and "menu aur location" filed as features rather than pages. Held-out: "Membership plans" read as a page list by the code extractor (both conditions), and one model point on the Hindi tiffin request.
+- The model is not fully deterministic at temperature 0, so a re-run can move the model columns by a point or two.
 
 ## Run it
 
@@ -65,9 +85,10 @@ Other scripts:
 
 ```bash
 npm run typecheck   # tsc
-npm test            # 53 unit tests (vitest)
+npm test            # 74 unit tests (vitest)
 npm run smoke -- cafe | gym | salon | brief   # print one review to the console
-npm run eval        # evaluation harness -> eval/results.json
+npm run eval        # evaluation harness -> eval/results.json (development set)
+npm run eval:heldout # the same on the held-out set -> eval/results-heldout.json
 npm run build       # production build
 ```
 
@@ -94,7 +115,7 @@ lib/model/           Provider adapter: Gemini, OpenAI-compatible, prompts, outpu
 lib/server/          Request limits for the API route
 eval/                set.json (40 labelled requests), results.json
 scripts/             eval.ts (harness), smoke.ts
-tests/               Unit tests for masking, span resolution, parsers, gates and the full review
+tests/               Unit tests for masking, span resolution, parsers, gates, commitment, limits and the full review
 docs/                Round 1 plan and Round 2 report (PDF)
 ```
 
@@ -105,7 +126,7 @@ docs/                Round 1 plan and Round 2 report (PDF)
 | F1 Paste and review with Confirmed / Unclear / Missing labels and quotes | Shipped |
 | F2 Code-only extraction that works with no key | Shipped, broader than planned (users, integrations, deliverables, legal pages, content deadlines) |
 | F3 Model stage behind a provider adapter with JSON schema | Shipped (Gemini + OpenAI-compatible); measured on the eval set with `gemini-3.5-flash-lite` |
-| F4 Provenance and specificity gates with a gate log | Shipped |
+| F4 Provenance and specificity gates with a gate log | Shipped, plus a third gate (commitment) added after the held-out evaluation |
 | F5 Decision Map diff and ranked questions, 7-cap, three channels | Shipped |
 | F6 Brief editor with "To be confirmed", checklist, copy and print | Shipped |
 | F7 PII masking with span restore | Shipped |
@@ -124,4 +145,5 @@ Changes from the plan are listed in the Round 2 report: the request study was tu
 
 - AI tools used in building this project: Claude Code (Anthropic) as a coding assistant; Gemini API (Google) as the optional model stage at runtime.
 - Libraries: Next.js 15, React 19, TypeScript, Tailwind CSS 4, Zod, `@google/genai`, Vitest, tsx.
+- Starter code: the app was scaffolded with `create-next-app` (Next.js 15, TypeScript, Tailwind, ESLint). Everything under `lib/`, `components/`, `app/` pages and routes, `tests/`, `scripts/` and `eval/` was written during the build window.
 - The evaluation set is original and fictional. Real product names appear only as look-and-feel references.

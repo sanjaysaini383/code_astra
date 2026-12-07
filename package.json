@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "smoke": "tsx scripts/smoke.ts",
-    "eval": "tsx scripts/eval.ts"
+    "eval": "tsx scripts/eval.ts",
+    "eval:heldout": "tsx scripts/eval.ts --set eval/heldout.json --out eval/results-heldout.json"
   },
   "dependencies": {
     "@google/genai": "^3.7.0",
