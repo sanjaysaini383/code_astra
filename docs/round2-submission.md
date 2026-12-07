@@ -1,6 +1,6 @@
 # Round 2 submission answers (copy into the form)
 
-**Working project link:** (Vercel URL; opens without sign-in; tested in an incognito window)
+**Working project link:** https://codeastra-wheat.vercel.app (opens without sign-in; checked on 7 Dec 2026: the home page, How it works, Trust and `/api/health` respond, and a review runs end to end)
 
 **Source repository:** https://github.com/sanjaysaini383/code_astra
 
@@ -22,19 +22,19 @@
 12. "How it works" page (six stages, the three labels, the Decision Map) and "Trust" page (evaluation results from `eval/results.json`).
 13. API: `POST /api/review` (Zod-validated, size cap, per-IP rate limit, code-only fallback when the model fails) and `GET /api/health`.
 14. Evaluation: a 40-request hand-labelled set (22 English, 12 Hinglish, 6 Hindi; 5 project types; 308 labelled points) and a harness that measures invented-fact rate, quote hallucination rate, recall, label accuracy and exclusions caught for code-only, engine-with-model and a naive one-shot baseline.
-15. 74 unit tests (masking, span resolution, parsers, gates, commitment, merge and re-filing rules, request limits, full review, edits, Hinglish and Hindi).
+15. 80 unit tests (masking, span resolution, parsers, gates, commitment, merge and re-filing rules, request limits, model-error handling, full review, edits, Hinglish and Hindi).
 16. A held-out evaluation set of 20 requests the engine was never tuned on, reported beside the development set on the Trust page.
 17. A shared per-minute model budget on the server (default 10 calls, below Gemini's free-tier 15) so several users at once cannot exhaust the key; when the budget is spent the review runs code-only and the banner says so.
 
 ## Technology and implementation details
 
-- **Stack:** Next.js 15 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, Zod 4, `@google/genai`, Vitest, tsx. Deployed on Vercel. No database.
+- **Stack:** Next.js 15 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS 4, Zod 4, `@google/genai`, Vitest, tsx. Deployed on Vercel at https://codeastra-wheat.vercel.app. No database.
 - **Engine:** `lib/engine/` is pure TypeScript with no I/O. The same `review()` runs in the API route and the evaluation harness; `recompute()` runs in the browser after every edit, so the brief and questions never go stale.
 - **Six stages:** mask PII, code extraction, optional model candidates, gates, Decision Map diff and question ranking, brief assembly in code.
 - **Span resolution:** exact match with word boundaries, then a normalised match (case, quotes, dashes, whitespace) using an index map back to the original offsets, then fuzzy token windows scored with Levenshtein similarity at a 0.85 threshold. The resolved substring replaces the model's quote, so a quote in the UI is always text the client wrote.
 - **Knowledge as data:** `decision-map.json` (23 decisions: group, project types, what it blocks, reason, question) and `lexicon.json` (98 vague terms in English, Hinglish and Devanagari with category, reason and question). Both are versioned and the version is stamped on every review.
 - **Model adapter:** provider interface with Gemini and OpenAI-compatible implementations; JSON schema enforced through `responseJsonSchema` (Gemini) or `json_object` mode; output validated with Zod; unknown keys kept with a null key rather than mapped to something plausible.
-- **Safety and limits:** request cap 6,000 characters; 20 requests per minute per IP; a shared budget of 10 model calls per minute per instance (below Gemini's free-tier 15); model timeout 20 s with one retry; if the model fails or the budget is spent the review is still returned in code-only mode with a banner that says why.
+- **Safety and limits:** request cap 6,000 characters; 20 requests per minute per IP; a shared budget of 10 model calls per minute per instance (below Gemini's free-tier 15); model timeout 20 s with one retry (after a short pause when the provider reports it is overloaded); if the model fails or the budget is spent the review is still returned in code-only mode with a plain-language banner that says why.
 - **Evaluation:** `scripts/eval.ts` runs a labelled set and writes results JSON that the Trust page renders at build time. Two sets: a 40-request development set the extractor was tuned on, and a 20-request held-out set it never saw.
 
 Results run on 7 Dec 2026 with Gemini 3.5 Flash Lite:

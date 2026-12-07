@@ -6,7 +6,7 @@ Paste what a client sent (WhatsApp, email, a form reply, in English, Hindi or Hi
 
 Built solo by team **skrangers** (Sanjay Kumar Saini, IIT Kharagpur) for **CodeAstra India 2026**, problem statement *BriefReady*.
 
-- Live app: see the Round 2 submission form (deployed on Vercel; no sign-in needed)
+- **Live app: https://codeastra-wheat.vercel.app** (no sign-in; [`/trust`](https://codeastra-wheat.vercel.app/trust) shows the measured results, [`/api/health`](https://codeastra-wheat.vercel.app/api/health) the engine and model in use)
 - Source: https://github.com/sanjaysaini383/code_astra
 - Round 1 plan: `docs/skrangers_CodeAstra_Round1_Plan.pdf`
 - Round 2 report: `docs/skrangers_CodeAstra_Round2_Report.pdf`
@@ -85,7 +85,7 @@ Other scripts:
 
 ```bash
 npm run typecheck   # tsc
-npm test            # 74 unit tests (vitest)
+npm test            # 80 unit tests (vitest)
 npm run smoke -- cafe | gym | salon | brief   # print one review to the console
 npm run eval        # evaluation harness -> eval/results.json (development set)
 npm run eval:heldout # the same on the held-out set -> eval/results-heldout.json
@@ -101,8 +101,9 @@ Environment variables (all optional; without a key the app runs in code-only mod
 | `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL` | `https://api.openai.com/v1`, `gpt-4o-mini` | Any OpenAI-compatible endpoint |
 | `MAX_REQUEST_CHARS` | `6000` | Request size cap |
 | `RATE_LIMIT_PER_MINUTE` | `20` | Per-IP limit on `/api/review` |
+| `MODEL_CALLS_PER_MINUTE` | `10` | Shared model budget per server instance (Gemini's free tier allows 15) |
 
-Deploy: import the repository into Vercel, set `GEMINI_API_KEY` in the project settings, deploy. `/api/health` reports the engine version and which model is active.
+Deploy: import the repository into Vercel, set `GEMINI_API_KEY` and `GEMINI_MODEL=gemini-3.5-flash-lite` in the project settings, deploy. `/api/health` reports the engine version and which model is active. The live deployment is https://codeastra-wheat.vercel.app.
 
 ## Project layout
 
